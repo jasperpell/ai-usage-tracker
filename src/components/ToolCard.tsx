@@ -1,0 +1,320 @@
+import React, { useState } from 'react';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { GripVertical, Check, Pencil } from 'lucide-react';
+import { ToolUsageData } from '../types/usage';
+import { SegmentedProgressBar } from './SegmentedProgressBar';
+import { ToolLogo } from './ToolLogos';
+
+interface ToolCardProps {
+  tool: ToolUsageData;
+  isEditing: boolean;
+  onUpdateTool: (updatedTool: ToolUsageData) => void;
+  isOverlay?: boolean;
+}
+
+export const ToolCard: React.FC<ToolCardProps> = ({
+  tool,
+  isEditing,
+  onUpdateTool,
+  isOverlay = false,
+}) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: tool.id, disabled: isOverlay });
+
+  const style = isOverlay
+    ? undefined
+    : {
+        transform: CSS.Transform.toString(transform),
+        transition: isDragging ? undefined : transition,
+      };
+
+  const isHidden = !!tool.isHidden;
+
+  const handleToggleHide = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onUpdateTool({
+      ...tool,
+      isHidden: !isHidden,
+    });
+  };
+
+  // Find active tier object
+  const currentTier = tool.tiers.find((t) => t.id === tool.currentTierId) || tool.tiers[0];
+  const maxThreshold = currentTier.threshold;
+  const percentage = Math.min(100, Math.round((tool.currentUsage / maxThreshold) * 100));
+
+  const [isEditingPct, setIsEditingPct] = useState(false);
+  const [pctInputVal, setPctInputVal] = useState(String(percentage));
+  const [isHoveredPct, setIsHoveredPct] = useState(false);
+
+  const handleStartEditPct = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsEditingPct(true);
+    setPctInputVal('');
+  };
+
+  const handleSavePct = () => {
+    setIsEditingPct(false);
+    const cleaned = pctInputVal.replace(/[^0-9.]/g, '');
+    const val = parseFloat(cleaned);
+    if (!isNaN(val)) {
+      const clampedPct = Math.max(0, Math.min(100, val));
+      const newUsage = Math.round((clampedPct / 100) * maxThreshold);
+      handleUsageChange(newUsage);
+    }
+  };
+
+  const handlePctKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      handleSavePct();
+    } else if (e.key === 'Escape') {
+      setIsEditingPct(false);
+    }
+  };
+
+  const handlePctBlur = () => {
+    handleSavePct();
+  };
+
+  // Determine status class
+  let statusClass = 'normal';
+  if (percentage >= 95) statusClass = 'alert';
+  else if (percentage >= 80) statusClass = 'warning';
+
+  const handleTierSelect = (tierId: string) => {
+    const hasFreeTier = tool.tiers.some((t) => !t.isPaid || t.id === 'free');
+    let targetTierId = tierId;
+    if (tierId === 'none' && hasFreeTier) {
+      const freeTier = tool.tiers.find((t) => !t.isPaid || t.id === 'free') || tool.tiers[0];
+      targetTierId = freeTier.id;
+    }
+
+    const selectedTier = tool.tiers.find((t) => t.id === targetTierId);
+    const newMaxThreshold = selectedTier ? selectedTier.threshold : 0;
+    const newUsage = Math.min(tool.currentUsage, newMaxThreshold);
+    onUpdateTool({
+      ...tool,
+      currentTierId: targetTierId,
+      currentUsage: newUsage,
+      isPaidTier: selectedTier ? selectedTier.isPaid : tool.isPaidTier,
+    });
+  };
+
+  const handleUsageChange = (newUsage: number, newTierId?: string) => {
+    const targetTierId = newTierId || tool.currentTierId;
+    const selectedTier = tool.tiers.find((t) => t.id === targetTierId);
+    onUpdateTool({
+      ...tool,
+      currentTierId: targetTierId,
+      currentUsage: newUsage,
+      isPaidTier: selectedTier ? selectedTier.isPaid : tool.isPaidTier,
+    });
+  };
+
+  // Interpolate color smoothly from brandColor -> orange -> red
+  const getSmoothColor = (pct: number, brand: string): string => {
+    const interpolate = (c1: string, c2: string, f: number) => {
+      const hex1 = c1.replace('#', '');
+      const hex2 = c2.replace('#', '');
+      const r1 = parseInt(hex1.substring(0, 2), 16);
+      const g1 = parseInt(hex1.substring(2, 4), 16);
+      const b1 = parseInt(hex1.substring(4, 6), 16);
+      const r2 = parseInt(hex2.substring(0, 2), 16);
+      const g2 = parseInt(hex2.substring(2, 4), 16);
+      const b2 = parseInt(hex2.substring(4, 6), 16);
+      const r_val = Math.round(r1 + (r2 - r1) * f);
+      const g_val = Math.round(g1 + (g2 - g1) * f);
+      const b_val = Math.round(b1 + (b2 - b1) * f);
+      return `#${r_val.toString(16).padStart(2, '0')}${g_val.toString(16).padStart(2, '0')}${b_val.toString(16).padStart(2, '0')}`;
+    };
+
+    if (pct < 50) {
+      return brand;
+    } else if (pct < 80) {
+      const factor = (pct - 50) / 30;
+      return interpolate(brand, '#f59e0b', factor);
+    } else {
+      const factor = Math.min(1, (pct - 80) / 20);
+      return interpolate('#f59e0b', '#ef4444', factor);
+    }
+  };
+
+  const badgeColor = getSmoothColor(percentage, tool.brandColor);
+
+  // Determine auto text color for contrast against badgeColor
+  const hex = badgeColor.replace('#', '');
+  const r = parseInt(hex.substring(0, 2), 16);
+  const g = parseInt(hex.substring(2, 4), 16);
+  const b = parseInt(hex.substring(4, 6), 16);
+  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+  const textColor = yiq >= 128 ? '#0b0d14' : '#ffffff';
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`tool-card ${isEditing ? 'editing' : ''} ${isHidden ? 'hidden-agent' : ''} ${
+        isDragging ? 'dragging' : ''
+      } ${isOverlay ? 'drag-overlay' : ''}`}
+    >
+      {/* Grabbable Tab sliding in from the left */}
+      <div
+        className={`card-drag-tab ${isEditing ? 'visible' : ''}`}
+        style={{
+          ['--brand-color' as any]: tool.brandColor,
+        }}
+        {...(isOverlay ? {} : attributes)}
+        {...(isOverlay ? {} : listeners)}
+        title="Drag to reorder"
+        aria-label="Drag to reorder tool"
+      >
+        <GripVertical size={18} className="drag-tab-icon" />
+      </div>
+
+      {/* Main Agent Card Body Content */}
+      <div className="tool-card-body">
+        {/* Tool Header */}
+        <div className="tool-header">
+          <div className="tool-left">
+            {isEditing ? (
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={!isHidden}
+                onClick={handleToggleHide}
+                className={`tool-logo-box checkbox-mode ${isHidden ? 'unchecked' : 'checked'}`}
+                style={
+                  !isHidden
+                    ? {
+                        backgroundColor: tool.brandColor,
+                        color: '#ffffff',
+                        border: `2px solid ${tool.brandColor}`,
+                        boxShadow: `0 0 12px ${tool.brandColor}60`,
+                      }
+                    : {
+                        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                        border: '2px dashed rgba(255, 255, 255, 0.25)',
+                        color: 'rgba(255, 255, 255, 0.3)',
+                      }
+                }
+                title={isHidden ? `Unhide ${tool.name}` : `Hide ${tool.name}`}
+                aria-label={isHidden ? `Unhide ${tool.name}` : `Hide ${tool.name}`}
+              >
+                {!isHidden && <Check size={22} strokeWidth={3} />}
+              </button>
+            ) : (
+              <div
+                className="tool-logo-box"
+                style={{
+                  backgroundColor: `${tool.brandColor}20`,
+                  color: tool.brandColor,
+                  border: `1px solid ${tool.brandColor}40`,
+                }}
+              >
+                <ToolLogo type={tool.logoType} />
+              </div>
+            )}
+
+            <div className="tool-meta">
+              <div className="tool-name-row">
+                <span className="tool-name">{tool.name}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="tool-right-stats">
+            <div
+              className={`usage-percentage ${statusClass}`}
+              onClick={!isEditingPct ? handleStartEditPct : undefined}
+              onMouseEnter={() => setIsHoveredPct(true)}
+              onMouseLeave={() => setIsHoveredPct(false)}
+              title={!isEditingPct ? "Click to edit percentage" : undefined}
+              style={{
+                fontSize: '0.85rem',
+                padding: '0.25rem 0.65rem',
+                borderRadius: '0.5rem',
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.25rem',
+                color: isEditingPct ? '#ffffff' : (isHoveredPct ? badgeColor : textColor),
+                backgroundColor: isEditingPct ? 'rgba(0, 0, 0, 0.45)' : (isHoveredPct ? 'transparent' : badgeColor),
+                border: isEditingPct ? '1px solid rgba(255, 255, 255, 0.6)' : `1px solid ${badgeColor}`,
+                boxShadow: isEditingPct 
+                  ? '0 0 12px rgba(255, 255, 255, 0.2)' 
+                  : (isHoveredPct ? `0 4px 12px ${badgeColor}20` : `0 2px 8px ${badgeColor}30`),
+                transform: isHoveredPct && !isEditingPct ? 'translateY(-1px)' : 'none',
+                transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+                ['--pulse-glow-color' as any]: badgeColor,
+                cursor: 'pointer',
+              }}
+            >
+              {/* Animated Pencil Icon Container */}
+              <div
+                style={{
+                  width: isHoveredPct && !isEditingPct ? '13px' : '0px',
+                  opacity: isHoveredPct && !isEditingPct ? 1 : 0,
+                  overflow: 'hidden',
+                  transition: 'width 0.2s ease, opacity 0.2s ease, margin-right 0.2s ease',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  marginRight: isHoveredPct && !isEditingPct ? '0.25rem' : '0rem',
+                }}
+              >
+                <Pencil size={13} style={{ flexShrink: 0 }} />
+              </div>
+
+              {isEditingPct ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.1rem' }} onClick={(e) => e.stopPropagation()}>
+                  <input
+                    type="text"
+                    value={pctInputVal}
+                    onChange={(e) => setPctInputVal(e.target.value)}
+                    onBlur={handlePctBlur}
+                    onKeyDown={handlePctKeyDown}
+                    autoFocus
+                    placeholder="0"
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: 'inherit',
+                      width: `${Math.max(0.8, pctInputVal.length * 0.55)}rem`,
+                      fontFamily: 'inherit',
+                      fontSize: 'inherit',
+                      fontWeight: 'inherit',
+                      textAlign: 'right',
+                      outline: 'none',
+                      padding: 0,
+                      margin: 0,
+                    }}
+                  />
+                  <span>% Used</span>
+                </div>
+              ) : (
+                <span>{percentage}% Used</span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Segmented Progress Bar with Draggable Slider Dot */}
+        <SegmentedProgressBar
+          tiers={tool.tiers}
+          currentTierId={tool.currentTierId}
+          currentUsage={tool.currentUsage}
+          brandColor={tool.brandColor}
+          isEditing={isEditing}
+          onUsageChange={handleUsageChange}
+          onSelectTier={handleTierSelect}
+        />
+      </div>
+    </div>
+  );
+};

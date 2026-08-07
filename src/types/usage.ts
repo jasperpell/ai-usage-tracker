@@ -1,0 +1,22 @@
+export interface TierDefinition {
+  id: string;
+  name: string;
+  threshold: number; // Percentage capacity for this tier (e.g. 100 = 100%, 200 = 200%)
+  isPaid: boolean;
+}
+
+export interface ToolUsageData {
+  id: string;
+  name: string;
+  tagline: string;
+  brandColor: string; // e.g. #D97757
+  brandColorSecondary: string;
+  accentGlow: string;
+  logoType: 'claude' | 'copilot';
+  tiers: TierDefinition[];
+  currentTierId: string;
+  currentUsage: number;
+  isPaidTier: boolean;
+  isHidden?: boolean;
+}
+
