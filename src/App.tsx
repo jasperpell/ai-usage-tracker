@@ -79,8 +79,16 @@ export function App() {
   });
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [isProportional, setIsProportional] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('vibe_coding_proportional_tiers');
+      return saved !== null ? JSON.parse(saved) : true;
+    } catch {
+      return true;
+    }
+  });
 
-  // Persist state to localStorage
+  // Persist tools state to localStorage
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tools));
@@ -88,6 +96,15 @@ export function App() {
       console.error('Failed to save usage tracker state to localStorage:', e);
     }
   }, [tools]);
+
+  // Persist proportional setting to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('vibe_coding_proportional_tiers', JSON.stringify(isProportional));
+    } catch (e) {
+      console.error('Failed to save proportional tiers setting to localStorage:', e);
+    }
+  }, [isProportional]);
 
   const handleUpdateTool = (updatedTool: ToolUsageData) => {
     setTools((prev) => {
@@ -106,27 +123,45 @@ export function App() {
 
   return (
     <div className="app-container">
-      {/* Header action controls (Edit Mode Toggle and optional Reset button) */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '0.5rem', width: '100%' }}>
-        {isEditing && (
-          <button onClick={handleResetDefaults} className="btn-reset" title="Reset state to initial defaults">
-            <RotateCcw size={18} />
-            <span>Reset</span>
-          </button>
-        )}
-        <button
-          onClick={() => setIsEditing(!isEditing)}
-          className={`btn-edit-mode ${isEditing ? 'active' : ''}`}
-          title={isEditing ? 'Done Editing' : 'Edit Tool List'}
-          aria-label={isEditing ? 'Done Editing' : 'Edit Tool List'}
-          style={{ padding: '0.65rem' }}
+      {/* Header action controls (Proportional Tiers toggle & Edit Mode controls) */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', width: '100%' }}>
+        <label
+          className="proportional-toggle-wrapper"
+          title={isProportional ? "Tiers are sized proportionally to their threshold limits" : "Each tier is equal sized"}
         >
-          {isEditing ? (
-            <Check size={18} />
-          ) : (
-            <Pencil size={18} className="pencil-icon-animate" />
+          <input
+            type="checkbox"
+            className="toggle-checkbox"
+            checked={isProportional}
+            onChange={(e) => setIsProportional(e.target.checked)}
+          />
+          <span className="toggle-switch">
+            <span className="toggle-knob" />
+          </span>
+          <span className="toggle-label">Proportional tiers</span>
+        </label>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          {isEditing && (
+            <button onClick={handleResetDefaults} className="btn-reset" title="Reset state to initial defaults">
+              <RotateCcw size={18} />
+              <span>Reset</span>
+            </button>
           )}
-        </button>
+          <button
+            onClick={() => setIsEditing(!isEditing)}
+            className={`btn-edit-mode ${isEditing ? 'active' : ''}`}
+            title={isEditing ? 'Done Editing' : 'Edit Tool List'}
+            aria-label={isEditing ? 'Done Editing' : 'Edit Tool List'}
+            style={{ padding: '0.65rem' }}
+          >
+            {isEditing ? (
+              <Check size={18} />
+            ) : (
+              <Pencil size={18} className="pencil-icon-animate" />
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Main Sortable Tool Cards List */}
@@ -134,6 +169,7 @@ export function App() {
         <ToolList
           tools={tools}
           isEditing={isEditing}
+          isProportional={isProportional}
           onToolsReorder={handleToolsReorder}
           onUpdateTool={handleUpdateTool}
         />

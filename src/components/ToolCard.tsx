@@ -9,6 +9,7 @@ import { ToolLogo } from './ToolLogos';
 interface ToolCardProps {
   tool: ToolUsageData;
   isEditing: boolean;
+  isProportional?: boolean;
   onUpdateTool: (updatedTool: ToolUsageData) => void;
   isOverlay?: boolean;
 }
@@ -16,6 +17,7 @@ interface ToolCardProps {
 export const ToolCard: React.FC<ToolCardProps> = ({
   tool,
   isEditing,
+  isProportional = true,
   onUpdateTool,
   isOverlay = false,
 }) => {
@@ -329,6 +331,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
           currentUsage={tool.currentUsage}
           brandColor={tool.brandColor}
           isEditing={isEditing}
+          isProportional={isProportional}
           onUsageChange={handleUsageChange}
           onSelectTier={handleTierSelect}
         />

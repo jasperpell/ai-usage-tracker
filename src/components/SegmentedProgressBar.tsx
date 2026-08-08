@@ -8,6 +8,7 @@ interface SegmentedProgressBarProps {
   currentUsage: number;
   brandColor: string;
   isEditing: boolean;
+  isProportional?: boolean;
   onUsageChange?: (usage: number, tierId?: string) => void;
   onSelectTier?: (tierId: string) => void;
 }
@@ -18,6 +19,7 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
   currentUsage,
   brandColor,
   isEditing,
+  isProportional = true,
   onUsageChange,
   onSelectTier,
 }) => {
@@ -39,8 +41,11 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
     return { min, max };
   };
 
-  // Helper to compute proportional width percentage for segment idx
+  // Helper to compute proportional or equal width percentage for segment idx
   const getSegmentWidthPct = (idx: number) => {
+    if (!isProportional) {
+      return tiers.length > 0 ? 100 / tiers.length : 100;
+    }
     const { min, max } = getSegmentRange(idx);
     const span = max - min;
     return maxTotalThreshold > 0 ? (span / maxTotalThreshold) * 100 : 100 / tiers.length;
@@ -49,8 +54,21 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
   // Calculate percentage within current active tier (0 - 100%)
   const percentage = Math.min(100, Math.max(0, Math.round((currentUsage / maxThreshold) * 100)));
 
-  // Fill line percentage across entire bar track proportional to maxTotalThreshold
-  const fillLinePct = maxTotalThreshold > 0 ? Math.min(100, Math.max(0, (currentUsage / maxTotalThreshold) * 100)) : 0;
+  // Fill line percentage across entire bar track
+  let fillLinePct = 0;
+  if (isProportional) {
+    fillLinePct = maxTotalThreshold > 0 ? Math.min(100, Math.max(0, (currentUsage / maxTotalThreshold) * 100)) : 0;
+  } else if (tiers.length > 0) {
+    let usageTierIdx = tiers.findIndex((t) => currentUsage <= t.threshold);
+    if (usageTierIdx === -1) usageTierIdx = tiers.length - 1;
+
+    const minVal = usageTierIdx === 0 ? 0 : tiers[usageTierIdx - 1].threshold;
+    const maxVal = tiers[usageTierIdx].threshold;
+    const span = maxVal - minVal;
+    const fractionInTier = span > 0 ? Math.min(1, Math.max(0, (currentUsage - minVal) / span)) : 0;
+
+    fillLinePct = Math.min(100, Math.max(0, ((usageTierIdx + fractionInTier) / tiers.length) * 100));
+  }
 
   // Interpolate color smoothly from brandColor -> orange -> red
   const getSmoothColor = (pct: number, brand: string): string => {
@@ -95,11 +113,17 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
 
     const rawRatio = (clientX - rect.left) / rect.width;
     const ratio = Math.max(0, Math.min(1, rawRatio));
-    const targetUsage = ratio * maxTotalThreshold;
 
-    let segIndex = tiers.findIndex((t) => targetUsage <= t.threshold);
-    if (segIndex === -1) segIndex = tiers.length - 1;
-    return segIndex;
+    if (isProportional) {
+      const targetUsage = ratio * maxTotalThreshold;
+      let segIndex = tiers.findIndex((t) => targetUsage <= t.threshold);
+      if (segIndex === -1) segIndex = tiers.length - 1;
+      return segIndex;
+    } else {
+      let segIndex = Math.floor(ratio * tiers.length);
+      if (segIndex >= tiers.length) segIndex = tiers.length - 1;
+      return segIndex;
+    }
   };
 
   // Pointer drag calculation helper
@@ -111,9 +135,24 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
     const rawRatio = (clientX - rect.left) / rect.width;
     const ratio = Math.max(0, Math.min(1, rawRatio));
 
-    const targetUsage = ratio * maxTotalThreshold;
-    let targetSegIndex = tiers.findIndex((t) => targetUsage <= t.threshold);
-    if (targetSegIndex === -1) targetSegIndex = tiers.length - 1;
+    let targetSegIndex: number;
+    let targetUsage: number;
+
+    if (isProportional) {
+      targetUsage = ratio * maxTotalThreshold;
+      targetSegIndex = tiers.findIndex((t) => targetUsage <= t.threshold);
+      if (targetSegIndex === -1) targetSegIndex = tiers.length - 1;
+    } else {
+      targetSegIndex = Math.min(tiers.length - 1, Math.floor(ratio * tiers.length));
+      const segMinRatio = targetSegIndex / tiers.length;
+      const segMaxRatio = (targetSegIndex + 1) / tiers.length;
+      const segWidthRatio = segMaxRatio - segMinRatio;
+      const fractionWithinSeg = segWidthRatio > 0 ? (ratio - segMinRatio) / segWidthRatio : 0;
+
+      const minVal = targetSegIndex === 0 ? 0 : tiers[targetSegIndex - 1].threshold;
+      const maxVal = tiers[targetSegIndex].threshold;
+      targetUsage = minVal + fractionWithinSeg * (maxVal - minVal);
+    }
 
     // Prevent entering a locked tier (tiers with index > activeTierIndex)
     if (targetSegIndex > activeTierIndex) {

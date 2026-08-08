@@ -24,6 +24,7 @@ import { ToolCard } from './ToolCard';
 interface ToolListProps {
   tools: ToolUsageData[];
   isEditing: boolean;
+  isProportional?: boolean;
   onToolsReorder: (newTools: ToolUsageData[]) => void;
   onUpdateTool: (updatedTool: ToolUsageData) => void;
 }
@@ -43,6 +44,7 @@ const dropAnimation: DropAnimation = {
 export const ToolList: React.FC<ToolListProps> = ({
   tools,
   isEditing,
+  isProportional = true,
   onToolsReorder,
   onUpdateTool,
 }) => {
@@ -100,6 +102,7 @@ export const ToolList: React.FC<ToolListProps> = ({
               key={tool.id}
               tool={tool}
               isEditing={isEditing}
+              isProportional={isProportional}
               onUpdateTool={onUpdateTool}
             />
           ))}
@@ -129,6 +132,7 @@ export const ToolList: React.FC<ToolListProps> = ({
           <ToolCard
             tool={activeTool}
             isEditing={isEditing}
+            isProportional={isProportional}
             onUpdateTool={onUpdateTool}
             isOverlay
           />

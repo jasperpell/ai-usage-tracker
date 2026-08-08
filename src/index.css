@@ -151,6 +151,75 @@ body {
   transform: rotate(-15deg) scale(1.1);
 }
 
+/* Proportional Tiers Toggle Switch */
+.proportional-toggle-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.85rem;
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-card);
+  border-radius: 2rem;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.proportional-toggle-wrapper:hover {
+  border-color: var(--border-card-active);
+  background: var(--bg-card-hover);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  transform: translateY(-1px);
+}
+
+.toggle-checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 2.25rem;
+  height: 1.25rem;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 1rem;
+  transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+}
+
+.toggle-checkbox:checked + .toggle-switch {
+  background: linear-gradient(135deg, #3b82f6, #8957e5);
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+}
+
+.toggle-knob {
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 1rem;
+  height: 1rem;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.toggle-checkbox:checked + .toggle-switch .toggle-knob {
+  transform: translateX(1rem);
+}
+
+.toggle-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
 /* Tools List */
 .tools-list {
   display: flex;
@@ -454,7 +523,7 @@ body {
   height: 100%;
   position: relative;
   border-right: 1px solid rgba(255, 255, 255, 0.12);
-  transition: background-color 0.25s ease, background-image 0.25s ease, border-color 0.25s ease;
+  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s ease, background-image 0.25s ease, border-color 0.25s ease;
   z-index: 2;
   box-sizing: border-box;
 }
@@ -698,7 +767,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 0.1rem;
-  transition: color 0.2s ease;
+  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), flex 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s ease;
   user-select: none;
 }
 
