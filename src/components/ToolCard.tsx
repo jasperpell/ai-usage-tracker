@@ -55,6 +55,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
   const currentTier = tool.tiers.find((t) => t.id === tool.currentTierId) || tool.tiers[0];
   const maxThreshold = currentTier.threshold;
   const percentage = Math.min(100, Math.round((tool.currentUsage / maxThreshold) * 100));
+  const hasNoPlan = tool.currentTierId === 'none';
 
   const [isEditingPct, setIsEditingPct] = useState(false);
   const [pctInputVal, setPctInputVal] = useState(String(percentage));
@@ -152,7 +153,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
     }
   };
 
-  const badgeColor = getSmoothColor(percentage, tool.brandColor);
+  const badgeColor = hasNoPlan ? '#4b5563' : getSmoothColor(percentage, tool.brandColor);
 
   // Determine auto text color for contrast against badgeColor
   const hex = badgeColor.replace('#', '');
@@ -249,10 +250,10 @@ export const ToolCard: React.FC<ToolCardProps> = ({
           <div className="tool-right-stats">
             <div
               className={`usage-percentage ${statusClass}`}
-              onClick={!isEditingPct ? handleStartEditPct : undefined}
+              onClick={!isEditingPct && !hasNoPlan ? handleStartEditPct : undefined}
               onMouseEnter={() => setIsHoveredPct(true)}
               onMouseLeave={() => setIsHoveredPct(false)}
-              title={!isEditingPct ? "Click to edit percentage" : undefined}
+              title={!isEditingPct && !hasNoPlan ? "Click to edit percentage" : undefined}
               style={{
                 fontSize: '0.85rem',
                 padding: '0.25rem 0.65rem',
@@ -261,34 +262,34 @@ export const ToolCard: React.FC<ToolCardProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.25rem',
-                color: isEditingPct ? '#ffffff' : (isHoveredPct ? badgeColor : textColor),
-                backgroundColor: isEditingPct ? 'rgba(0, 0, 0, 0.45)' : (isHoveredPct ? 'transparent' : badgeColor),
-                border: isEditingPct ? '1px solid rgba(255, 255, 255, 0.6)' : `1px solid ${badgeColor}`,
-                boxShadow: isEditingPct 
+                color: hasNoPlan ? '#0b0d14' : (isEditingPct ? '#ffffff' : (isHoveredPct ? badgeColor : textColor)),
+                backgroundColor: hasNoPlan ? '#9ca3af' : (isEditingPct ? 'rgba(0, 0, 0, 0.45)' : (isHoveredPct ? 'transparent' : badgeColor)),
+                border: hasNoPlan ? '1px solid #9ca3af' : (isEditingPct ? '1px solid rgba(255, 255, 255, 0.6)' : `1px solid ${badgeColor}`),
+                boxShadow: hasNoPlan ? 'none' : (isEditingPct 
                   ? '0 0 12px rgba(255, 255, 255, 0.2)' 
-                  : (isHoveredPct ? `0 4px 12px ${badgeColor}20` : `0 2px 8px ${badgeColor}30`),
-                transform: isHoveredPct && !isEditingPct ? 'translateY(-1px)' : 'none',
+                  : (isHoveredPct ? `0 4px 12px ${badgeColor}20` : `0 2px 8px ${badgeColor}30`)),
+                transform: isHoveredPct && !isEditingPct && !hasNoPlan ? 'translateY(-1px)' : 'none',
                 transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
                 ['--pulse-glow-color' as any]: badgeColor,
-                cursor: 'pointer',
+                cursor: hasNoPlan ? 'default' : 'pointer',
               }}
             >
               {/* Animated Pencil Icon Container */}
               <div
                 style={{
-                  width: isHoveredPct && !isEditingPct ? '13px' : '0px',
-                  opacity: isHoveredPct && !isEditingPct ? 1 : 0,
+                  width: isHoveredPct && !isEditingPct && !hasNoPlan ? '13px' : '0px',
+                  opacity: isHoveredPct && !isEditingPct && !hasNoPlan ? 1 : 0,
                   overflow: 'hidden',
                   transition: 'width 0.2s ease, opacity 0.2s ease, margin-right 0.2s ease',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  marginRight: isHoveredPct && !isEditingPct ? '0.25rem' : '0rem',
+                  marginRight: isHoveredPct && !isEditingPct && !hasNoPlan ? '0.25rem' : '0rem',
                 }}
               >
                 <Pencil size={13} style={{ flexShrink: 0 }} />
               </div>
 
-              {isEditingPct ? (
+              {isEditingPct && !hasNoPlan ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.1rem' }} onClick={(e) => e.stopPropagation()}>
                   <input
                     type="text"
@@ -315,7 +316,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
                   <span>% Used</span>
                 </div>
               ) : (
-                <span>{percentage}% Used</span>
+                <span>{hasNoPlan ? 'No Plan' : `${percentage}% Used`}</span>
               )}
             </div>
           </div>
