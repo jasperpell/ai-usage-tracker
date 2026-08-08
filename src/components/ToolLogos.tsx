@@ -1,13 +1,19 @@
 import React from 'react';
 
 interface LogoProps {
-  type: 'claude' | 'copilot';
+  type: 'claude' | 'copilot' | 'google';
 }
 
 export const ToolLogo: React.FC<LogoProps> = ({ type }) => {
   if (type === 'claude') {
     return (
       <img src="/claude.webp" alt="Claude Code" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '12%' }} />
+    );
+  }
+
+  if (type === 'google') {
+    return (
+      <img src="/antigravity.webp" alt="Google Antigravity" style={{ width: '80%', height: '80%', objectFit: 'contain' }} />
     );
   }
 

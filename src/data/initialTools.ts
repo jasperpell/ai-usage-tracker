@@ -72,5 +72,50 @@ export const INITIAL_TOOLS: ToolUsageData[] = [
         isPaid: true
       }
     ]
+  },
+  {
+    id: 'google-antigravity',
+    name: 'Google Antigravity',
+    tagline: 'Advanced Agentic Coding',
+    brandColor: '#4285F4',
+    brandColorSecondary: '#EA4335',
+    accentGlow: 'rgba(66, 133, 244, 0.35)',
+    logoType: 'google',
+    currentTierId: 'individual',
+    currentUsage: 0,
+    isPaidTier: false,
+    isHidden: false,
+    tiers: [
+      {
+        id: 'individual',
+        name: 'Individual tier',
+        threshold: 100,
+        isPaid: false
+      },
+      {
+        id: 'plus',
+        name: 'Google AI Plus',
+        threshold: 200,
+        isPaid: true
+      },
+      {
+        id: 'pro',
+        name: 'Google AI Pro',
+        threshold: 500,
+        isPaid: true
+      },
+      {
+        id: 'ultra-5x',
+        name: 'Google AI Ultra (5x)',
+        threshold: 2500,
+        isPaid: true
+      },
+      {
+        id: 'ultra-20x',
+        name: 'Google AI Ultra (20x)',
+        threshold: 10000,
+        isPaid: true
+      }
+    ]
   }
 ];

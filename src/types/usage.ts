@@ -12,7 +12,7 @@ export interface ToolUsageData {
   brandColor: string; // e.g. #D97757
   brandColorSecondary: string;
   accentGlow: string;
-  logoType: 'claude' | 'copilot';
+  logoType: 'claude' | 'copilot' | 'google';
   tiers: TierDefinition[];
   currentTierId: string;
   currentUsage: number;

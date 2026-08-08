@@ -28,12 +28,18 @@ export const ToolCard: React.FC<ToolCardProps> = ({
     isDragging,
   } = useSortable({ id: tool.id, disabled: isOverlay });
 
-  const style = isOverlay
-    ? undefined
-    : {
-        transform: CSS.Transform.toString(transform),
-        transition: isDragging ? undefined : transition,
-      };
+  const cssTransitions = 'border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease, filter 0.25s ease';
+  const combinedTransition = isDragging 
+    ? cssTransitions 
+    : (transition ? `${transition}, ${cssTransitions}` : cssTransitions);
+
+  const style = {
+    ...(isOverlay ? {} : {
+      transform: CSS.Transform.toString(transform),
+      transition: combinedTransition,
+    }),
+    ['--brand-color' as any]: tool.brandColor,
+  };
 
   const isHidden = !!tool.isHidden;
 
@@ -167,9 +173,6 @@ export const ToolCard: React.FC<ToolCardProps> = ({
       {/* Grabbable Tab sliding in from the left */}
       <div
         className={`card-drag-tab ${isEditing ? 'visible' : ''}`}
-        style={{
-          ['--brand-color' as any]: tool.brandColor,
-        }}
         {...(isOverlay ? {} : attributes)}
         {...(isOverlay ? {} : listeners)}
         title="Drag to reorder"
@@ -209,7 +212,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
               >
                 {!isHidden && <Check size={22} strokeWidth={3} />}
               </button>
-            ) : tool.id === 'github-copilot' ? (
+            ) : (tool.id === 'github-copilot' || tool.id === 'google-antigravity') ? (
               <div
                 style={{
                   width: '3rem',

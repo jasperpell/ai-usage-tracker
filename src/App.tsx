@@ -63,6 +63,13 @@ export function App() {
           }
           return sanitizeToolData(tool);
         });
+        
+        INITIAL_TOOLS.forEach(initialTool => {
+          if (!mapped.some(t => t.id === initialTool.id)) {
+            mapped.push(sanitizeToolData(initialTool));
+          }
+        });
+
         return sortHiddenToBottom(mapped);
       }
     } catch (e) {
@@ -100,7 +107,7 @@ export function App() {
   return (
     <div className="app-container">
       {/* Header action controls (Edit Mode Toggle and optional Reset button) */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '0.5rem', width: '100%', marginBottom: '0.25rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '0.5rem', width: '100%' }}>
         {isEditing && (
           <button onClick={handleResetDefaults} className="btn-reset" title="Reset state to initial defaults">
             <RotateCcw size={18} />
