@@ -7,9 +7,7 @@ interface LogoProps {
 export const ToolLogo: React.FC<LogoProps> = ({ type }) => {
   if (type === 'claude') {
     return (
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2L14.2 9.4L21.5 7.2L16.2 12.8L21.5 18.4L14.2 16.2L12 23.6L9.8 16.2L2.5 18.4L7.8 12.8L2.5 7.2L9.8 9.4L12 2Z" />
-      </svg>
+      <img src="/claude.webp" alt="Claude Code" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '12%' }} />
     );
   }
 

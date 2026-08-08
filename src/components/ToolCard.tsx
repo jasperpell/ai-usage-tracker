@@ -209,6 +209,20 @@ export const ToolCard: React.FC<ToolCardProps> = ({
               >
                 {!isHidden && <Check size={22} strokeWidth={3} />}
               </button>
+            ) : tool.id === 'github-copilot' ? (
+              <div
+                style={{
+                  width: '3rem',
+                  height: '3rem',
+                  color: tool.brandColor,
+                  flexShrink: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <ToolLogo type={tool.logoType} />
+              </div>
             ) : (
               <div
                 className="tool-logo-box"
