@@ -95,7 +95,14 @@ export function App() {
   // Persist tools state to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tools));
+      const toolsToSave = tools.map((tool) => ({
+        ...tool,
+        tiers: tool.tiers.map((tier) => {
+          const { name, ...rest } = tier;
+          return rest;
+        }),
+      }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toolsToSave));
     } catch (e) {
       console.error('Failed to save usage tracker state to localStorage:', e);
     }
