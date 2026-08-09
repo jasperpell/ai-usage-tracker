@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface LogoProps {
-  type: 'claude' | 'copilot' | 'google';
+  type: 'claude' | 'copilot' | 'google' | 'cursor';
 }
 
 export const ToolLogo: React.FC<LogoProps> = ({ type }) => {
@@ -14,6 +14,12 @@ export const ToolLogo: React.FC<LogoProps> = ({ type }) => {
   if (type === 'google') {
     return (
       <img src="/antigravity.webp" alt="Google Antigravity" style={{ width: '80%', height: '80%', objectFit: 'contain' }} />
+    );
+  }
+
+  if (type === 'cursor') {
+    return (
+      <img src="/cursor.png" alt="Cursor" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
     );
   }
 

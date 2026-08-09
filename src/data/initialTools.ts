@@ -117,5 +117,44 @@ export const INITIAL_TOOLS: ToolUsageData[] = [
         isPaid: true
       }
     ]
+  },
+  {
+    id: 'cursor',
+    name: 'Cursor',
+    tagline: 'The AI-first Code Editor',
+    brandColor: '#F7F7F4',
+    brandColorSecondary: '#44433C',
+    accentGlow: 'rgba(38, 37, 30, 0.35)',
+    logoType: 'cursor',
+    currentTierId: 'free',
+    currentUsage: 0,
+    isPaidTier: false,
+    isHidden: false,
+    tiers: [
+      {
+        id: 'free',
+        name: 'Hobby',
+        threshold: 100,
+        isPaid: false
+      },
+      {
+        id: 'pro',
+        name: 'Pro',
+        threshold: 1000,
+        isPaid: true
+      },
+      {
+        id: 'pro+',
+        name: 'Pro+',
+        threshold: 3000,
+        isPaid: true
+      },
+      {
+        id: 'ultra',
+        name: 'Ultra',
+        threshold: 20000,
+        isPaid: true
+      }
+    ]
   }
 ];

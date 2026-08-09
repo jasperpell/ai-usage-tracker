@@ -216,7 +216,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
               >
                 {!isHidden && <Check size={22} strokeWidth={3} />}
               </button>
-            ) : (tool.id === 'github-copilot' || tool.id === 'google-antigravity') ? (
+            ) : (tool.id === 'github-copilot' || tool.id === 'google-antigravity' || tool.id === 'cursor') ? (
               <div
                 style={{
                   width: '3rem',
