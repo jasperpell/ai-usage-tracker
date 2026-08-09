@@ -41,27 +41,31 @@ export function App() {
       if (saved) {
         const parsed: ToolUsageData[] = JSON.parse(saved);
         const mapped = parsed.map((tool) => {
+          const defaultTool = INITIAL_TOOLS.find((t) => t.id === tool.id);
+          let updatedTiers = tool.tiers;
+          if (defaultTool) {
+            updatedTiers = tool.tiers.map((t) => {
+              const defTier = defaultTool.tiers.find((dt) => dt.id === t.id);
+              return defTier ? { ...t, name: defTier.name } : t;
+            });
+          }
+
           if (tool.id === 'claude-code') {
-            const defaultClaude = INITIAL_TOOLS.find((t) => t.id === 'claude-code');
             const hasMaxTiers = tool.tiers.some((t) => t.id === 'max-5x');
-            if (!hasMaxTiers && defaultClaude) {
-              return sanitizeToolData({
-                ...tool,
-                tiers: defaultClaude.tiers,
-              });
+            if (!hasMaxTiers && defaultTool) {
+              updatedTiers = defaultTool.tiers;
             }
           }
           if (tool.id === 'github-copilot') {
-            const defaultCopilot = INITIAL_TOOLS.find((t) => t.id === 'github-copilot');
             const hasProPlus = tool.tiers.some((t) => t.id === 'pro+');
-            if (!hasProPlus && defaultCopilot) {
-              return sanitizeToolData({
-                ...tool,
-                tiers: defaultCopilot.tiers,
-              });
+            if (!hasProPlus && defaultTool) {
+              updatedTiers = defaultTool.tiers;
             }
           }
-          return sanitizeToolData(tool);
+          return sanitizeToolData({
+            ...tool,
+            tiers: updatedTiers,
+          });
         });
         
         INITIAL_TOOLS.forEach(initialTool => {

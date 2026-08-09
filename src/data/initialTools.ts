@@ -88,7 +88,7 @@ export const INITIAL_TOOLS: ToolUsageData[] = [
     tiers: [
       {
         id: 'individual',
-        name: 'Individual tier',
+        name: 'Individual',
         threshold: 100,
         isPaid: false
       },
