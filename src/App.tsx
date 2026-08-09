@@ -140,81 +140,65 @@ export function App() {
   };
 
   return (
-    <div className="app-container compact">
+    <div className="app-shell">
       {/* Sticky header action controls */}
-      <div style={{ 
-        position: 'sticky',
-        top: 0,
-        zIndex: 100,
-        background: 'var(--bg-card)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        borderBottom: '1px solid var(--border-card)',
-        boxShadow: '0 4px 24px rgba(0, 0, 0, 0.25)',
-        margin: '-0.85rem -0.85rem 0 -0.85rem',
-        padding: '0.6rem 0.85rem',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: '0.5rem',
-        width: 'calc(100% + 1.7rem)',
-        borderRadius: 0,
-        flexWrap: 'wrap',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <label
-            className="proportional-toggle-wrapper"
-            title={isProportional ? "Tiers are sized proportionally to their threshold limits" : "Each tier is equal sized"}
-          >
-            <input
-              type="checkbox"
-              className="toggle-checkbox"
-              checked={isProportional}
-              onChange={(e) => setIsProportional(e.target.checked)}
-            />
-            <span className="toggle-switch">
-              <span className="toggle-knob" />
-            </span>
-            <span className="toggle-label">Proportional tiers</span>
-          </label>
+      <header className="sticky-header">
+        <div className="sticky-header-content">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <label
+              className="proportional-toggle-wrapper"
+              title={isProportional ? "Tiers are sized proportionally to their threshold limits" : "Each tier is equal sized"}
+            >
+              <input
+                type="checkbox"
+                className="toggle-checkbox"
+                checked={isProportional}
+                onChange={(e) => setIsProportional(e.target.checked)}
+              />
+              <span className="toggle-switch">
+                <span className="toggle-knob" />
+              </span>
+              <span className="toggle-label">Proportional tiers</span>
+            </label>
+          </div>
 
-
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          {isEditing && (
-            <button onClick={handleResetDefaults} className="btn-reset" title="Reset state to initial defaults">
-              <RotateCcw size={18} />
-              <span>Reset</span>
-            </button>
-          )}
-          <button
-            onClick={() => setIsEditing(!isEditing)}
-            className={`btn-edit-mode ${isEditing ? 'active' : ''}`}
-            title={isEditing ? 'Done Editing' : 'Edit Tool List'}
-            aria-label={isEditing ? 'Done Editing' : 'Edit Tool List'}
-            style={{ padding: '0.65rem' }}
-          >
-            {isEditing ? (
-              <Check size={18} />
-            ) : (
-              <Pencil size={18} className="pencil-icon-animate" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            {isEditing && (
+              <button onClick={handleResetDefaults} className="btn-reset" title="Reset state to initial defaults">
+                <RotateCcw size={18} />
+                <span>Reset</span>
+              </button>
             )}
-          </button>
+            <button
+              onClick={() => setIsEditing(!isEditing)}
+              className={`btn-edit-mode ${isEditing ? 'active' : ''}`}
+              title={isEditing ? 'Done Editing' : 'Edit Tool List'}
+              aria-label={isEditing ? 'Done Editing' : 'Edit Tool List'}
+              style={{ padding: '0.65rem' }}
+            >
+              {isEditing ? (
+                <Check size={18} />
+              ) : (
+                <Pencil size={18} className="pencil-icon-animate" />
+              )}
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
-      {/* Main Sortable Tool Cards List */}
-      <main>
-        <ToolList
-          tools={tools}
-          isEditing={isEditing}
-          isProportional={isProportional}
-          isCompact={true}
-          onToolsReorder={handleToolsReorder}
-          onUpdateTool={handleUpdateTool}
-        />
-      </main>
+      <div className="app-container compact">
+        {/* Main Sortable Tool Cards List */}
+        <main>
+          <ToolList
+            tools={tools}
+            isEditing={isEditing}
+            isProportional={isProportional}
+            isCompact={true}
+            onToolsReorder={handleToolsReorder}
+            onUpdateTool={handleUpdateTool}
+          />
+        </main>
+      </div>
     </div>
   );
 }
