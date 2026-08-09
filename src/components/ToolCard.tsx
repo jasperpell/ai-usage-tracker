@@ -326,6 +326,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
           isEditing={isEditing}
           isProportional={isProportional}
           isCompact={isCompact}
+          unit={tool.unit}
           onUsageChange={handleUsageChange}
           onSelectTier={handleTierSelect}
         />

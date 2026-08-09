@@ -10,6 +10,7 @@ interface SegmentedProgressBarProps {
   isEditing: boolean;
   isProportional?: boolean;
   isCompact?: boolean;
+  unit?: string;
   onUsageChange?: (usage: number, tierId?: string) => void;
   onSelectTier?: (tierId: string) => void;
 }
@@ -22,6 +23,7 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
   isEditing,
   isProportional = true,
   isCompact = false,
+  unit,
   onUsageChange,
   onSelectTier,
 }) => {
@@ -348,7 +350,9 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
               title={
                 isLocked
                   ? `Locked: ${tier.name}`
-                  : tier.name
+                  : unit === 'credits'
+                    ? `${tier.name} (${tier.threshold} credits)`
+                    : tier.name
               }
             >
               {/* Unlocked Icon in Edit Mode for unlocked paid tiers (Free tiers cannot be locked/relocked) */}

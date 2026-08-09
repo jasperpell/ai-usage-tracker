@@ -18,6 +18,7 @@ export interface AgentUsageData {
   currentUsage: number;
   isPaidTier: boolean;
   isHidden?: boolean;
+  unit?: string;
 }
 
 export type ToolUsageData = AgentUsageData;

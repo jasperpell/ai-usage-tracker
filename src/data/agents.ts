@@ -46,29 +46,30 @@ export const DEFAULT_AGENTS: AgentUsageData[] = [
     currentUsage: 0,
     isPaidTier: false,
     isHidden: false,
+    unit: 'credits',
     tiers: [
       {
         id: 'free',
         name: 'Free',
-        threshold: 100,
+        threshold: 50,
         isPaid: false
       },
       {
         id: 'pro',
         name: 'Pro',
-        threshold: 750,
+        threshold: 300,
         isPaid: true
       },
       {
         id: 'pro+',
         name: 'Pro+',
-        threshold: 3500,
+        threshold: 1500,
         isPaid: true
       },
       {
         id: 'max',
         name: 'Max',
-        threshold: 10000,
+        threshold: 5000,
         isPaid: true
       }
     ]

@@ -46,7 +46,7 @@ export function App() {
           if (defaultTool) {
             updatedTiers = tool.tiers.map((t) => {
               const defTier = defaultTool.tiers.find((dt) => dt.id === t.id);
-              return defTier ? { ...t, name: defTier.name } : t;
+              return defTier ? { ...t, name: defTier.name, threshold: defTier.threshold } : t;
             });
           }
 
@@ -57,13 +57,15 @@ export function App() {
             }
           }
           if (tool.id === 'github-copilot') {
-            const hasProPlus = tool.tiers.some((t) => t.id === 'pro+');
-            if (!hasProPlus && defaultTool) {
+            const hasStudentTier = tool.tiers.some((t) => t.id === 'student');
+            const hasFree50 = tool.tiers.some((t) => t.id === 'free' && t.threshold === 50);
+            if ((hasStudentTier || !hasFree50) && defaultTool) {
               updatedTiers = defaultTool.tiers;
             }
           }
           return sanitizeToolData({
             ...tool,
+            unit: defaultTool?.unit || tool.unit,
             tiers: updatedTiers,
           });
         });
