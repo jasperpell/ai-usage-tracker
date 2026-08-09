@@ -35,12 +35,14 @@ export const ToolCard: React.FC<ToolCardProps> = ({
     ? cssTransitions 
     : (transition ? `${transition}, ${cssTransitions}` : cssTransitions);
 
+  const hasNoPlan = tool.currentTierId === 'none';
+
   const style = {
     ...(isOverlay ? {} : {
       transform: CSS.Transform.toString(transform),
       transition: combinedTransition,
     }),
-    ['--brand-color' as any]: tool.brandColor,
+    ['--brand-color' as any]: hasNoPlan ? '#9ca3af' : tool.brandColor,
   };
 
   const isHidden = !!tool.isHidden;
@@ -57,7 +59,6 @@ export const ToolCard: React.FC<ToolCardProps> = ({
   const currentTier = tool.tiers.find((t) => t.id === tool.currentTierId) || tool.tiers[0];
   const maxThreshold = currentTier.threshold;
   const percentage = Math.min(100, Math.round((tool.currentUsage / maxThreshold) * 100));
-  const hasNoPlan = tool.currentTierId === 'none';
 
   const [isEditingPct, setIsEditingPct] = useState(false);
   const [pctInputVal, setPctInputVal] = useState(String(percentage));
