@@ -72,8 +72,8 @@ export const ToolCard: React.FC<ToolCardProps> = ({
 
   const handleSavePct = () => {
     setIsEditingPct(false);
-    const cleaned = pctInputVal.replace(/[^0-9.]/g, '');
-    const val = parseFloat(cleaned);
+    const cleaned = pctInputVal.replace(/[^0-9]/g, '');
+    const val = parseInt(cleaned, 10);
     if (!isNaN(val)) {
       const clampedPct = Math.max(0, Math.min(100, val));
       const newUsage = Math.round((clampedPct / 100) * maxThreshold);
@@ -296,8 +296,10 @@ export const ToolCard: React.FC<ToolCardProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.1rem' }} onClick={(e) => e.stopPropagation()}>
                   <input
                     type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     value={pctInputVal}
-                    onChange={(e) => setPctInputVal(e.target.value)}
+                    onChange={(e) => setPctInputVal(e.target.value.replace(/[^0-9]/g, ''))}
                     onBlur={handlePctBlur}
                     onKeyDown={handlePctKeyDown}
                     autoFocus
