@@ -91,14 +91,7 @@ export function App() {
       return true;
     }
   });
-  const [isCompact, setIsCompact] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem('vibe_coding_compact_view');
-      return saved !== null ? JSON.parse(saved) : false;
-    } catch {
-      return false;
-    }
-  });
+
 
   // Persist tools state to localStorage
   useEffect(() => {
@@ -125,19 +118,11 @@ export function App() {
     }
   }, [isProportional]);
 
-  // Persist compact view setting to localStorage and update body class
+  // Always-on compact view
   useEffect(() => {
-    try {
-      localStorage.setItem('vibe_coding_compact_view', JSON.stringify(isCompact));
-    } catch (e) {
-      console.error('Failed to save compact view setting to localStorage:', e);
-    }
-    if (isCompact) {
-      document.body.classList.add('compact-view');
-    } else {
-      document.body.classList.remove('compact-view');
-    }
-  }, [isCompact]);
+    document.body.classList.add('compact-view');
+    return () => { document.body.classList.remove('compact-view'); };
+  }, []);
 
   const handleUpdateTool = (updatedTool: ToolUsageData) => {
     setTools((prev) => {
@@ -155,7 +140,7 @@ export function App() {
   };
 
   return (
-    <div className={`app-container ${isCompact ? 'compact' : ''}`}>
+    <div className="app-container compact">
       {/* Sticky header action controls */}
       <div style={{ 
         position: 'sticky',
@@ -166,13 +151,13 @@ export function App() {
         WebkitBackdropFilter: 'blur(16px)',
         borderBottom: '1px solid var(--border-card)',
         boxShadow: '0 4px 24px rgba(0, 0, 0, 0.25)',
-        margin: isCompact ? '-0.85rem -0.85rem 0 -0.85rem' : '-1.25rem -1rem 0 -1rem',
-        padding: isCompact ? '0.6rem 0.85rem' : '0.75rem 1rem',
+        margin: '-0.85rem -0.85rem 0 -0.85rem',
+        padding: '0.6rem 0.85rem',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
         gap: '0.5rem',
-        width: isCompact ? 'calc(100% + 1.7rem)' : 'calc(100% + 2rem)',
+        width: 'calc(100% + 1.7rem)',
         borderRadius: 0,
         flexWrap: 'wrap',
       }}>
@@ -193,21 +178,7 @@ export function App() {
             <span className="toggle-label">Proportional tiers</span>
           </label>
 
-          <label
-            className="proportional-toggle-wrapper"
-            title={isCompact ? "Switch to standard view" : "Switch to compact view"}
-          >
-            <input
-              type="checkbox"
-              className="toggle-checkbox"
-              checked={isCompact}
-              onChange={(e) => setIsCompact(e.target.checked)}
-            />
-            <span className="toggle-switch">
-              <span className="toggle-knob" />
-            </span>
-            <span className="toggle-label">Compact view</span>
-          </label>
+
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -239,7 +210,7 @@ export function App() {
           tools={tools}
           isEditing={isEditing}
           isProportional={isProportional}
-          isCompact={isCompact}
+          isCompact={true}
           onToolsReorder={handleToolsReorder}
           onUpdateTool={handleUpdateTool}
         />
