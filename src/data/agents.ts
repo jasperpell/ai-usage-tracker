@@ -1,6 +1,6 @@
-import { ToolUsageData } from '../types/usage';
+import { AgentUsageData } from '../types/usage';
 
-export const INITIAL_TOOLS: ToolUsageData[] = [
+export const DEFAULT_AGENTS: AgentUsageData[] = [
   { // Claude Code stats: updated on 08-06-2026
     id: 'claude-code',
     name: 'Claude Code',

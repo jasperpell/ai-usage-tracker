@@ -5,7 +5,7 @@ export interface TierDefinition {
   isPaid: boolean;
 }
 
-export interface ToolUsageData {
+export interface AgentUsageData {
   id: string;
   name: string;
   tagline: string;
@@ -19,4 +19,6 @@ export interface ToolUsageData {
   isPaidTier: boolean;
   isHidden?: boolean;
 }
+
+export type ToolUsageData = AgentUsageData;
 

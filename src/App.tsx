@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ToolList } from './components/ToolList';
 import { ToolUsageData } from './types/usage';
-import { INITIAL_TOOLS } from './data/initialTools';
+import { DEFAULT_AGENTS } from './data/agents';
 import { RotateCcw, Pencil, Check } from 'lucide-react';
 
 const STORAGE_KEY = 'vibe_coding_usage_tracker_tools_v10';
@@ -41,7 +41,7 @@ export function App() {
       if (saved) {
         const parsed: ToolUsageData[] = JSON.parse(saved);
         const mapped = parsed.map((tool) => {
-          const defaultTool = INITIAL_TOOLS.find((t) => t.id === tool.id);
+          const defaultTool = DEFAULT_AGENTS.find((t) => t.id === tool.id);
           let updatedTiers = tool.tiers;
           if (defaultTool) {
             updatedTiers = tool.tiers.map((t) => {
@@ -68,9 +68,9 @@ export function App() {
           });
         });
         
-        INITIAL_TOOLS.forEach(initialTool => {
-          if (!mapped.some(t => t.id === initialTool.id)) {
-            mapped.push(sanitizeToolData(initialTool));
+        DEFAULT_AGENTS.forEach(defaultTool => {
+          if (!mapped.some(t => t.id === defaultTool.id)) {
+            mapped.push(sanitizeToolData(defaultTool));
           }
         });
 
@@ -79,7 +79,7 @@ export function App() {
     } catch (e) {
       console.error('Failed to load usage tracker state from localStorage:', e);
     }
-    return sortHiddenToBottom(INITIAL_TOOLS.map(sanitizeToolData));
+    return sortHiddenToBottom(DEFAULT_AGENTS.map(sanitizeToolData));
   });
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
@@ -136,7 +136,7 @@ export function App() {
   };
 
   const handleResetDefaults = () => {
-    setTools(sortHiddenToBottom(INITIAL_TOOLS.map(sanitizeToolData)));
+    setTools(sortHiddenToBottom(DEFAULT_AGENTS.map(sanitizeToolData)));
   };
 
   return (
