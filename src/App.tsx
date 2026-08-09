@@ -134,8 +134,25 @@ export function App() {
 
   return (
     <div className="app-container">
-      {/* Header action controls (Proportional Tiers toggle & Edit Mode controls) */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', width: '100%' }}>
+      {/* Sticky header action controls */}
+      <div style={{ 
+        position: 'sticky',
+        top: 0,
+        zIndex: 100,
+        background: 'var(--bg-card)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
+        borderBottom: '1px solid var(--border-card)',
+        boxShadow: '0 4px 24px rgba(0, 0, 0, 0.25)',
+        margin: '-1.25rem -1rem 0 -1rem',
+        padding: '0.75rem 1rem',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: '0.5rem',
+        width: 'calc(100% + 2rem)',
+        borderRadius: 0,
+      }}>
         <label
           className="proportional-toggle-wrapper"
           title={isProportional ? "Tiers are sized proportionally to their threshold limits" : "Each tier is equal sized"}
