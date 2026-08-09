@@ -25,6 +25,7 @@ interface ToolListProps {
   tools: ToolUsageData[];
   isEditing: boolean;
   isProportional?: boolean;
+  isCompact?: boolean;
   onToolsReorder: (newTools: ToolUsageData[]) => void;
   onUpdateTool: (updatedTool: ToolUsageData) => void;
 }
@@ -45,6 +46,7 @@ export const ToolList: React.FC<ToolListProps> = ({
   tools,
   isEditing,
   isProportional = true,
+  isCompact = false,
   onToolsReorder,
   onUpdateTool,
 }) => {
@@ -96,13 +98,14 @@ export const ToolList: React.FC<ToolListProps> = ({
         items={visibleTools.map((t) => t.id)}
         strategy={verticalListSortingStrategy}
       >
-        <div className="tools-list">
+        <div className={`tools-list ${isCompact ? 'compact' : ''}`}>
           {visibleTools.map((tool) => (
             <ToolCard
               key={tool.id}
               tool={tool}
               isEditing={isEditing}
               isProportional={isProportional}
+              isCompact={isCompact}
               onUpdateTool={onUpdateTool}
             />
           ))}
@@ -133,6 +136,7 @@ export const ToolList: React.FC<ToolListProps> = ({
             tool={activeTool}
             isEditing={isEditing}
             isProportional={isProportional}
+            isCompact={isCompact}
             onUpdateTool={onUpdateTool}
             isOverlay
           />

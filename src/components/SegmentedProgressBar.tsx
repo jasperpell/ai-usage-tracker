@@ -9,6 +9,7 @@ interface SegmentedProgressBarProps {
   brandColor: string;
   isEditing: boolean;
   isProportional?: boolean;
+  isCompact?: boolean;
   onUsageChange?: (usage: number, tierId?: string) => void;
   onSelectTier?: (tierId: string) => void;
 }
@@ -20,6 +21,7 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
   brandColor,
   isEditing,
   isProportional = true,
+  isCompact = false,
   onUsageChange,
   onSelectTier,
 }) => {
@@ -290,10 +292,10 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
   };
 
   return (
-    <div className="progress-bar-wrapper">
+    <div className={`progress-bar-wrapper ${isCompact ? 'compact' : ''}`}>
       <div
         ref={trackRef}
-        className={`segmented-bar-track ${isEditing ? 'editable' : ''}`}
+        className={`segmented-bar-track ${isEditing ? 'editable' : ''} ${isCompact ? 'compact' : ''}`}
         tabIndex={isEditing ? 0 : -1}
         role={isEditing ? 'slider' : undefined}
         aria-valuenow={isEditing ? percentage : undefined}

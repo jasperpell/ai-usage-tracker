@@ -10,6 +10,7 @@ interface ToolCardProps {
   tool: ToolUsageData;
   isEditing: boolean;
   isProportional?: boolean;
+  isCompact?: boolean;
   onUpdateTool: (updatedTool: ToolUsageData) => void;
   isOverlay?: boolean;
 }
@@ -18,6 +19,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
   tool,
   isEditing,
   isProportional = true,
+  isCompact = false,
   onUpdateTool,
   isOverlay = false,
 }) => {
@@ -171,8 +173,8 @@ export const ToolCard: React.FC<ToolCardProps> = ({
       ref={setNodeRef}
       style={style}
       className={`tool-card ${isEditing ? 'editing' : ''} ${isHidden ? 'hidden-agent' : ''} ${
-        isDragging ? 'dragging' : ''
-      } ${isOverlay ? 'drag-overlay' : ''}`}
+        isCompact ? 'compact' : ''
+      } ${isDragging ? 'dragging' : ''} ${isOverlay ? 'drag-overlay' : ''}`}
     >
       {/* Grabbable Tab sliding in from the left */}
       <div
@@ -216,27 +218,15 @@ export const ToolCard: React.FC<ToolCardProps> = ({
               >
                 {!isHidden && <Check size={22} strokeWidth={3} />}
               </button>
-            ) : (tool.id === 'github-copilot' || tool.id === 'google-antigravity' || tool.id === 'cursor') ? (
+            ) : (
               <div
+                className="tool-logo-box"
                 style={{
-                  width: '3rem',
-                  height: '3rem',
                   color: tool.brandColor,
                   flexShrink: 0,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                }}
-              >
-                <ToolLogo type={tool.logoType} />
-              </div>
-            ) : (
-              <div
-                className="tool-logo-box"
-                style={{
-                  backgroundColor: `${tool.brandColor}20`,
-                  color: tool.brandColor,
-                  border: `1px solid ${tool.brandColor}40`,
                 }}
               >
                 <ToolLogo type={tool.logoType} />
@@ -258,8 +248,8 @@ export const ToolCard: React.FC<ToolCardProps> = ({
               onMouseLeave={() => setIsHoveredPct(false)}
               title={!isEditingPct && !hasNoPlan ? "Click to edit percentage" : undefined}
               style={{
-                fontSize: '0.85rem',
-                padding: '0.25rem 0.65rem',
+                fontSize: isCompact ? '0.78rem' : '0.85rem',
+                padding: isCompact ? '0.2rem 0.5rem' : '0.25rem 0.65rem',
                 borderRadius: '0.5rem',
                 fontWeight: 700,
                 display: 'inline-flex',
@@ -335,6 +325,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
           brandColor={tool.brandColor}
           isEditing={isEditing}
           isProportional={isProportional}
+          isCompact={isCompact}
           onUsageChange={handleUsageChange}
           onSelectTier={handleTierSelect}
         />
