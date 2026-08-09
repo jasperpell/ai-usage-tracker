@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useLayoutEffect } from 'react';
 import { Lock, Unlock } from 'lucide-react';
 import { TierDefinition } from '../types/usage';
 
@@ -26,6 +26,8 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const spanRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [hiddenSpans, setHiddenSpans] = useState<Set<number>>(new Set());
 
   // Find active tier object and index
   const currentTierIndex = tiers.findIndex((t) => t.id === currentTierId);
@@ -33,6 +35,72 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
   const currentTierObj = activeTierIndex >= 0 ? tiers[activeTierIndex] : tiers[0];
   const maxThreshold = currentTierObj ? currentTierObj.threshold : 100;
   const maxTotalThreshold = tiers.length > 0 ? tiers[tiers.length - 1].threshold : 100;
+
+  useLayoutEffect(() => {
+    const checkOverlap = () => {
+      if (!trackRef.current) return;
+      const trackRect = trackRef.current.getBoundingClientRect();
+      const trackLeft = trackRect.left;
+
+      // Reset transforms to measure natural bounds
+      for (let i = 0; i < spanRefs.current.length; i++) {
+        const span = spanRefs.current[i];
+        if (span) span.style.transform = 'none';
+      }
+
+      const newHiddenSpans = new Set<number>();
+      let maxRight = -Infinity;
+      
+      for (let i = 0; i < spanRefs.current.length; i++) {
+        const span = spanRefs.current[i];
+        if (span) {
+           const rect = span.getBoundingClientRect();
+           if (rect.width === 0) continue;
+           
+           let offset = 0;
+           if (rect.left < trackLeft) {
+              offset = trackLeft - rect.left;
+           }
+           
+           const adjustedLeft = rect.left + offset;
+           const adjustedRight = rect.right + offset;
+           
+           if (adjustedLeft < maxRight + 2) {
+              newHiddenSpans.add(i);
+           } else {
+              if (offset !== 0) {
+                 span.style.transform = `translateX(${offset}px)`;
+              }
+              maxRight = adjustedRight;
+           }
+        }
+      }
+      
+      setHiddenSpans(prev => {
+        if (prev.size !== newHiddenSpans.size) return newHiddenSpans;
+        for (let v of prev) { if (!newHiddenSpans.has(v)) return newHiddenSpans; }
+        return prev;
+      });
+    };
+    
+    const observer = new ResizeObserver(() => checkOverlap());
+    if (trackRef.current) observer.observe(trackRef.current);
+    
+    // Observe individual segments so overlap is recalculated during CSS width transitions
+    spanRefs.current.forEach(span => {
+      if (span && span.parentElement) {
+        observer.observe(span.parentElement);
+      }
+    });
+    
+    window.addEventListener('resize', checkOverlap);
+    checkOverlap();
+    
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', checkOverlap);
+    };
+  }, [tiers, isProportional, maxTotalThreshold]);
 
   // Helper to compute min/max thresholds for segment idx
   const getSegmentRange = (idx: number) => {
@@ -357,7 +425,17 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
                 cursor: 'default',
               }}
             >
-              <span>{tier.name}</span>
+              <span 
+                ref={(el) => { spanRefs.current[idx] = el; }}
+                style={{ 
+                  opacity: hiddenSpans.has(idx) ? 0 : 1,
+                  pointerEvents: hiddenSpans.has(idx) ? 'none' : 'auto',
+                  transition: 'opacity 0.2s ease',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                {tier.name}
+              </span>
             </div>
           );
         })}
