@@ -160,13 +160,19 @@ export const ToolCard: React.FC<ToolCardProps> = ({
 
   const badgeColor = hasNoPlan ? '#4b5563' : getSmoothColor(percentage, tool.brandColor);
 
-  // Determine auto text color for contrast against badgeColor
-  const hex = badgeColor.replace('#', '');
-  const r = parseInt(hex.substring(0, 2), 16);
-  const g = parseInt(hex.substring(2, 4), 16);
-  const b = parseInt(hex.substring(4, 6), 16);
-  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-  const textColor = yiq >= 128 ? '#0b0d14' : '#ffffff';
+  // Determine auto text/icon color for contrast against background
+  const getContrastColor = (colorHex: string) => {
+    const cleanHex = colorHex.replace('#', '');
+    if (cleanHex.length !== 6) return '#ffffff';
+    const r = parseInt(cleanHex.substring(0, 2), 16);
+    const g = parseInt(cleanHex.substring(2, 4), 16);
+    const b = parseInt(cleanHex.substring(4, 6), 16);
+    const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+    return yiq >= 128 ? '#0b0d14' : '#ffffff';
+  };
+
+  const textColor = getContrastColor(badgeColor);
+  const checkmarkColor = getContrastColor(tool.brandColor);
 
   return (
     <div
@@ -203,7 +209,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
                   !isHidden
                     ? {
                         backgroundColor: tool.brandColor,
-                        color: '#ffffff',
+                        color: checkmarkColor,
                         border: `2px solid ${tool.brandColor}`,
                         boxShadow: `0 0 12px ${tool.brandColor}60`,
                       }
