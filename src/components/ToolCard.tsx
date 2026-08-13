@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, Check, Pencil } from 'lucide-react';
@@ -65,16 +65,42 @@ export const ToolCard: React.FC<ToolCardProps> = ({
   const [isEditingPct, setIsEditingPct] = useState(false);
   const [pctInputVal, setPctInputVal] = useState(String(percentage));
   const [isHoveredPct, setIsHoveredPct] = useState(false);
+  const initialUsageRef = useRef<number>(tool.currentUsage);
 
   const handleStartEditPct = (e: React.MouseEvent) => {
     e.stopPropagation();
+    initialUsageRef.current = tool.currentUsage;
     setIsEditingPct(true);
     setPctInputVal('');
+  };
+
+  const handlePctChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawVal = e.target.value;
+    const cleaned = rawVal.replace(/[^0-9]/g, '');
+    let normalized = cleaned;
+    if (cleaned !== '') {
+      const val = parseInt(cleaned, 10);
+      if (!isNaN(val)) {
+        if (val > 100) {
+          normalized = '100';
+        }
+        const clampedPct = Math.max(0, Math.min(100, val));
+        const newUsage = Math.round((clampedPct / 100) * maxThreshold);
+        handleUsageChange(newUsage);
+      }
+    } else {
+      handleUsageChange(0);
+    }
+    setPctInputVal(normalized);
   };
 
   const handleSavePct = () => {
     setIsEditingPct(false);
     const cleaned = pctInputVal.replace(/[^0-9]/g, '');
+    if (cleaned === '') {
+      handleUsageChange(initialUsageRef.current);
+      return;
+    }
     const val = parseInt(cleaned, 10);
     if (!isNaN(val)) {
       const clampedPct = Math.max(0, Math.min(100, val));
@@ -88,6 +114,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
       handleSavePct();
     } else if (e.key === 'Escape') {
       setIsEditingPct(false);
+      handleUsageChange(initialUsageRef.current);
     }
   };
 
@@ -295,7 +322,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
                     inputMode="numeric"
                     pattern="[0-9]*"
                     value={pctInputVal}
-                    onChange={(e) => setPctInputVal(e.target.value.replace(/[^0-9]/g, ''))}
+                    onChange={handlePctChange}
                     onBlur={handlePctBlur}
                     onKeyDown={handlePctKeyDown}
                     autoFocus
