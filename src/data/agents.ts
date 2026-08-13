@@ -157,5 +157,38 @@ export const DEFAULT_AGENTS: AgentUsageData[] = [
         isPaid: true
       }
     ]
+  },
+  {
+    id: 'devin',
+    name: 'Devin',
+    tagline: 'The First AI Software Engineer',
+    brandColor: '#FFFFFF',
+    brandColorSecondary: '#E0E0E0',
+    accentGlow: 'rgba(255, 255, 255, 0.35)',
+    logoType: 'devin',
+    currentTierId: 'free',
+    currentUsage: 0,
+    isPaidTier: false,
+    isHidden: false,
+    tiers: [
+      {
+        id: 'free',
+        name: 'Free',
+        threshold: 50,
+        isPaid: false
+      },
+      {
+        id: 'pro',
+        name: 'Pro',
+        threshold: 300,
+        isPaid: true
+      },
+      {
+        id: 'max',
+        name: 'Max',
+        threshold: 3000,
+        isPaid: true
+      }
+    ]
   }
 ];

@@ -12,7 +12,7 @@ export interface AgentUsageData {
   brandColor: string; // e.g. #D97757
   brandColorSecondary: string;
   accentGlow: string;
-  logoType: 'claude' | 'copilot' | 'google' | 'cursor';
+  logoType: 'claude' | 'copilot' | 'google' | 'cursor' | 'devin';
   tiers: TierDefinition[];
   currentTierId: string;
   currentUsage: number;
