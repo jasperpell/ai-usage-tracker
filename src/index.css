@@ -69,7 +69,7 @@ body.compact-view {
 /* App Container */
 .app-container {
   margin: 0 auto;
-  padding: 1.25rem 1rem;
+  padding: 1.25rem 1rem 1rem;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -279,6 +279,10 @@ body.compact-view {
 
 .tools-list.compact .tool-list-item-content {
   padding-bottom: 0.85rem;
+}
+
+.tools-list .tool-list-item.last-visible .tool-list-item-content {
+  padding-bottom: 0;
 }
 
 .tool-list-item.editing .tool-list-item-content {

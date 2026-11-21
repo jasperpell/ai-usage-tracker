@@ -112,7 +112,7 @@ export const ToolList: React.FC<ToolListProps> = ({
           {displayedTools.map((tool) => (
             <div
               key={tool.id}
-              className={`tool-list-item ${isFiltered(tool) ? 'filtered' : ''} ${isEditing ? 'editing' : ''}`}
+              className={`tool-list-item ${isFiltered(tool) ? 'filtered' : ''} ${isEditing ? 'editing' : ''} ${tool.id === visibleTools[visibleTools.length - 1]?.id ? 'last-visible' : ''}`}
               aria-hidden={isFiltered(tool) || undefined}
             >
               <div className="tool-list-item-content">
