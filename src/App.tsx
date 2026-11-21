@@ -85,6 +85,13 @@ export function App() {
   });
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [hideLockedPlans, setHideLockedPlans] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('vibe_coding_hide_locked_plans') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [isProportional, setIsProportional] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem('vibe_coding_proportional_tiers');
@@ -119,6 +126,14 @@ export function App() {
       console.error('Failed to save proportional tiers setting to localStorage:', e);
     }
   }, [isProportional]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('vibe_coding_hide_locked_plans', String(hideLockedPlans));
+    } catch (e) {
+      console.error('Failed to save locked plans setting to localStorage:', e);
+    }
+  }, [hideLockedPlans]);
 
   // Always-on compact view
   useEffect(() => {
@@ -162,6 +177,18 @@ export function App() {
               </span>
               <span className="toggle-label">Proportional tiers</span>
             </label>
+            <label className="proportional-toggle-wrapper" title="Hide plans with no unlocked tiers outside edit mode">
+              <input
+                type="checkbox"
+                className="toggle-checkbox"
+                checked={hideLockedPlans}
+                onChange={(e) => setHideLockedPlans(e.target.checked)}
+              />
+              <span className="toggle-switch">
+                <span className="toggle-knob" />
+              </span>
+              <span className="toggle-label">Hide locked plans</span>
+            </label>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -194,6 +221,7 @@ export function App() {
           <ToolList
             tools={tools}
             isEditing={isEditing}
+            hideLockedPlans={hideLockedPlans}
             isProportional={isProportional}
             isCompact={true}
             onToolsReorder={handleToolsReorder}

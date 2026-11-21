@@ -24,6 +24,7 @@ import { ToolCard } from './ToolCard';
 interface ToolListProps {
   tools: ToolUsageData[];
   isEditing: boolean;
+  hideLockedPlans: boolean;
   isProportional?: boolean;
   isCompact?: boolean;
   onToolsReorder: (newTools: ToolUsageData[]) => void;
@@ -45,6 +46,7 @@ const dropAnimation: DropAnimation = {
 export const ToolList: React.FC<ToolListProps> = ({
   tools,
   isEditing,
+  hideLockedPlans,
   isProportional = true,
   isCompact = false,
   onToolsReorder,
@@ -52,7 +54,14 @@ export const ToolList: React.FC<ToolListProps> = ({
 }) => {
   const [activeId, setActiveId] = useState<string | null>(null);
 
-  const visibleTools = isEditing ? tools : tools.filter((t) => !t.isHidden);
+  const visibleTools = isEditing ? tools : tools.filter((tool) => {
+    if (tool.isHidden) return false;
+    const activeTierIndex = tool.tiers.findIndex((tier) => tier.id === tool.currentTierId);
+    const hasUnlockedTier = tool.tiers.some((tier, index) =>
+      !tier.isPaid || tier.id === 'free' || index <= activeTierIndex
+    );
+    return !hideLockedPlans || hasUnlockedTier;
+  });
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -124,7 +133,9 @@ export const ToolList: React.FC<ToolListProps> = ({
                 No active agents visible
               </p>
               <p style={{ fontSize: '0.85rem', opacity: 0.8 }}>
-                Click the pencil icon above to edit and unhide agents.
+                {hideLockedPlans
+                  ? 'Turn off Hide locked plans or use the pencil icon to edit agents.'
+                  : 'Click the pencil icon above to edit and unhide agents.'}
               </p>
             </div>
           )}
