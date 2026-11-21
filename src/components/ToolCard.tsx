@@ -83,7 +83,6 @@ export const ToolCard: React.FC<ToolCardProps> = ({
   const [isEditingPct, setIsEditingPct] = useState(false);
   const [pctInputVal, setPctInputVal] = useState(String(percentage));
   const [isHoveredPct, setIsHoveredPct] = useState(false);
-  const initialUsageRef = useRef<number>(tool.currentUsage);
 
   const [resetPercentage, setResetPercentage] = useState<number | null>(null);
   const resetFrameRef = useRef<number | null>(null);
@@ -112,7 +111,6 @@ export const ToolCard: React.FC<ToolCardProps> = ({
 
   const handleStartEditPct = (e: React.MouseEvent) => {
     e.stopPropagation();
-    initialUsageRef.current = tool.currentUsage;
     setIsEditingPct(true);
     setPctInputVal('');
   };
@@ -127,12 +125,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
         if (val > 100) {
           normalized = '100';
         }
-        const clampedPct = Math.max(0, Math.min(100, val));
-        const newUsage = Math.round((clampedPct / 100) * maxThreshold);
-        handleUsageChange(newUsage);
       }
-    } else {
-      handleUsageChange(0);
     }
     setPctInputVal(normalized);
   };
@@ -140,13 +133,11 @@ export const ToolCard: React.FC<ToolCardProps> = ({
   const handleSavePct = () => {
     setIsEditingPct(false);
     const cleaned = pctInputVal.replace(/[^0-9]/g, '');
-    if (cleaned === '') {
-      handleUsageChange(initialUsageRef.current);
-      return;
-    }
+    if (cleaned === '') return;
     const val = parseInt(cleaned, 10);
     if (!isNaN(val)) {
       const clampedPct = Math.max(0, Math.min(100, val));
+      if (clampedPct === percentage) return;
       const newUsage = Math.round((clampedPct / 100) * maxThreshold);
       handleUsageChange(newUsage);
     }
@@ -157,7 +148,6 @@ export const ToolCard: React.FC<ToolCardProps> = ({
       handleSavePct();
     } else if (e.key === 'Escape') {
       setIsEditingPct(false);
-      handleUsageChange(initialUsageRef.current);
     }
   };
 
