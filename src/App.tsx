@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ToolList } from './components/ToolList';
 import { ToolUsageData } from './types/usage';
 import { DEFAULT_AGENTS } from './data/agents';
@@ -20,6 +20,7 @@ const sortHiddenToBottom = (list: ToolUsageData[]): ToolUsageData[] => {
 };
 
 export function App() {
+  const skipNextSave = useRef(false);
   const [tools, setTools] = useState<ToolUsageData[]>(() => {
     // Clear old stored states
     [
@@ -111,8 +112,12 @@ export function App() {
   });
 
 
-  // Persist tools state to localStorage
+  // Persist tracker state together so reset can leave storage empty.
   useEffect(() => {
+    if (skipNextSave.current) {
+      skipNextSave.current = false;
+      return;
+    }
     try {
       const toolsToSave = tools.map((tool) => ({
         ...tool,
@@ -122,27 +127,12 @@ export function App() {
         }),
       }));
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toolsToSave));
+      localStorage.setItem('vibe_coding_proportional_tiers', JSON.stringify(isProportional));
+      localStorage.setItem('vibe_coding_hide_locked_plans', String(hideLockedPlans));
     } catch (e) {
       console.error('Failed to save usage tracker state to localStorage:', e);
     }
-  }, [tools]);
-
-  // Persist proportional setting to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem('vibe_coding_proportional_tiers', JSON.stringify(isProportional));
-    } catch (e) {
-      console.error('Failed to save proportional tiers setting to localStorage:', e);
-    }
-  }, [isProportional]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('vibe_coding_hide_locked_plans', String(hideLockedPlans));
-    } catch (e) {
-      console.error('Failed to save locked plans setting to localStorage:', e);
-    }
-  }, [hideLockedPlans]);
+  }, [tools, isProportional, hideLockedPlans]);
 
   // Always-on compact view
   useEffect(() => {
@@ -162,7 +152,18 @@ export function App() {
   };
 
   const handleResetDefaults = () => {
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key?.startsWith('vibe_coding_')) localStorage.removeItem(key);
+      }
+    } catch (e) {
+      console.error('Failed to clear usage tracker state from localStorage:', e);
+    }
+    skipNextSave.current = true;
     setTools(sortHiddenToBottom(DEFAULT_AGENTS.map(sanitizeToolData)));
+    setIsProportional(true);
+    setHideLockedPlans(false);
   };
 
   return (
