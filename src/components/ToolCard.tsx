@@ -6,6 +6,18 @@ import { ToolUsageData } from '../types/usage';
 import { SegmentedProgressBar } from './SegmentedProgressBar';
 import { ToolLogo } from './ToolLogos';
 
+const relativeUpdateTime = (updatedAt: number | undefined, now: number) => {
+  if (typeof updatedAt !== 'number' || !Number.isFinite(updatedAt)) return '';
+  const seconds = Math.floor(Math.max(0, now - updatedAt) / 1_000);
+  if (seconds < 60) return `${seconds}s ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+};
+
 interface ToolCardProps {
   tool: ToolUsageData;
   isEditing: boolean;
@@ -23,6 +35,12 @@ export const ToolCard: React.FC<ToolCardProps> = ({
   onUpdateTool,
   isOverlay = false,
 }) => {
+  const [now, setNow] = useState(Date.now);
+  const updateLabel = relativeUpdateTime(tool.updatedAt, now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const {
     attributes,
     listeners,
@@ -297,6 +315,9 @@ export const ToolCard: React.FC<ToolCardProps> = ({
             <div className="tool-meta">
               <div className="tool-name-row">
                 <span className="tool-name">{tool.name}</span>
+                {updateLabel && (
+                  <span className="tool-updated">{updateLabel}</span>
+                )}
               </div>
             </div>
           </div>

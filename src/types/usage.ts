@@ -24,6 +24,7 @@ export interface AgentUsageData {
   planNote?: string;
   sourceUrl?: string;
   usageUrl?: string;
+  updatedAt?: number;
 }
 
 export type ToolUsageData = AgentUsageData;

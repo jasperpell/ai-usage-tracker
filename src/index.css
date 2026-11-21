@@ -442,6 +442,7 @@ body.compact-view {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
   width: 100%;
 }
 
@@ -449,6 +450,7 @@ body.compact-view {
   display: flex;
   align-items: center;
   gap: 0.85rem;
+  min-width: 0;
 }
 
 .tool-logo-box {
@@ -499,8 +501,17 @@ body.compact-view {
 
 .tool-name-row {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  align-items: baseline;
+  column-gap: 0.4rem;
+  row-gap: 0;
+  flex-wrap: wrap;
+}
+
+.tool-updated {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .tool-name {
@@ -531,6 +542,7 @@ body.compact-view {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  flex-shrink: 0;
 }
 
 .usage-reset-button {

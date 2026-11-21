@@ -123,8 +123,13 @@ export function App() {
   }, []);
 
   const handleUpdateTool = (updatedTool: ToolUsageData) => {
+    const updatedAt = Date.now();
     setTools((prev) => {
-      const updated = prev.map((t) => (t.id === updatedTool.id ? sanitizeToolData(updatedTool) : t));
+      const updated = prev.map((t) => {
+        if (t.id !== updatedTool.id) return t;
+        const usageChanged = t.currentUsage !== updatedTool.currentUsage || t.currentTierId !== updatedTool.currentTierId;
+        return sanitizeToolData({ ...updatedTool, updatedAt: usageChanged ? updatedAt : t.updatedAt });
+      });
       return sortHiddenToBottom(updated);
     });
   };
