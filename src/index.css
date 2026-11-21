@@ -529,9 +529,49 @@ body.compact-view {
 
 .tool-right-stats {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.2rem;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.usage-reset-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem;
+  border: 1px solid rgba(16, 185, 129, 0.6);
+  border-radius: 0.5rem;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.usage-reset-button:hover,
+.usage-reset-button:focus-visible {
+  background: #10b981;
+  border-color: #10b981;
+  color: #0b0d14;
+}
+
+.usage-reset-label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 600 0.78rem var(--font-body);
+  opacity: 0;
+  transition: max-width 0.2s ease, margin-left 0.2s ease, opacity 0.2s ease;
+}
+
+.usage-reset-button:hover .usage-reset-label,
+.usage-reset-button:focus-visible .usage-reset-label {
+  max-width: 3rem;
+  margin-left: 0.3rem;
+  opacity: 1;
+}
+
+.usage-reset-button:focus-visible {
+  outline: 2px solid #6ee7b7;
+  outline-offset: 2px;
 }
 
 .usage-number {

@@ -1,7 +1,7 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Check, Pencil } from 'lucide-react';
+import { GripVertical, Check, Pencil, RotateCcw } from 'lucide-react';
 import { ToolUsageData } from '../types/usage';
 import { SegmentedProgressBar } from './SegmentedProgressBar';
 import { ToolLogo } from './ToolLogos';
@@ -66,6 +66,31 @@ export const ToolCard: React.FC<ToolCardProps> = ({
   const [pctInputVal, setPctInputVal] = useState(String(percentage));
   const [isHoveredPct, setIsHoveredPct] = useState(false);
   const initialUsageRef = useRef<number>(tool.currentUsage);
+
+  const [resetPercentage, setResetPercentage] = useState<number | null>(null);
+  const resetFrameRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (resetFrameRef.current !== null) cancelAnimationFrame(resetFrameRef.current);
+  }, []);
+
+  const handleResetUsage = () => {
+    if (resetFrameRef.current !== null) cancelAnimationFrame(resetFrameRef.current);
+    setIsEditingPct(false);
+    onUpdateTool({ ...tool, currentUsage: 0 });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setResetPercentage(null);
+      return;
+    }
+    const start = performance.now();
+    setResetPercentage(percentage);
+    const animate = (time: number) => {
+      const progress = Math.min((time - start) / 350, 1);
+      setResetPercentage(progress < 1 ? Math.round(percentage * (1 - progress)) : null);
+      resetFrameRef.current = progress < 1 ? requestAnimationFrame(animate) : null;
+    };
+    resetFrameRef.current = requestAnimationFrame(animate);
+  };
 
   const handleStartEditPct = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -147,6 +172,9 @@ export const ToolCard: React.FC<ToolCardProps> = ({
   };
 
   const handleUsageChange = (newUsage: number, newTierId?: string) => {
+    if (resetFrameRef.current !== null) cancelAnimationFrame(resetFrameRef.current);
+    resetFrameRef.current = null;
+    setResetPercentage(null);
     const targetTierId = newTierId || tool.currentTierId;
     const selectedTier = tool.tiers.find((t) => t.id === targetTierId);
     onUpdateTool({
@@ -274,6 +302,19 @@ export const ToolCard: React.FC<ToolCardProps> = ({
           </div>
 
           <div className="tool-right-stats">
+            {tool.currentUsage > 0 && (
+              <button
+                type="button"
+                className="usage-reset-button"
+                title={`Reset ${tool.name} usage`}
+                aria-label={`Reset ${tool.name} usage to 0`}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={handleResetUsage}
+              >
+                <RotateCcw size={15} />
+                <span className="usage-reset-label">Reset</span>
+              </button>
+            )}
             <div
               className={`usage-percentage ${statusClass}`}
               onClick={!isEditingPct && !hasNoPlan ? handleStartEditPct : undefined}
@@ -344,7 +385,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
                   <span>% Used</span>
                 </div>
               ) : (
-                <span>{hasNoPlan ? 'No Plan' : `${percentage}% Used`}</span>
+                <span>{hasNoPlan ? 'No Plan' : `${resetPercentage ?? percentage}% Used`}</span>
               )}
             </div>
           </div>
