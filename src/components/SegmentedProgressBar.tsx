@@ -11,6 +11,8 @@ interface SegmentedProgressBarProps {
   isProportional?: boolean;
   isCompact?: boolean;
   unit?: string;
+  independentPlans?: boolean;
+  planNote?: string;
   onUsageChange?: (usage: number, tierId?: string) => void;
   onSelectTier?: (tierId: string) => void;
 }
@@ -24,6 +26,8 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
   isProportional = true,
   isCompact = false,
   unit,
+  independentPlans = false,
+  planNote,
   onUsageChange,
   onSelectTier,
 }) => {
@@ -115,6 +119,10 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
 
   // Helper to compute proportional or equal width percentage for segment idx
   const getSegmentWidthPct = (idx: number) => {
+    if (independentPlans && isProportional) {
+      const total = tiers.reduce((sum, tier) => sum + (tier.proportionalWeight ?? 1), 0);
+      return total > 0 ? ((tiers[idx].proportionalWeight ?? 1) / total) * 100 : 100 / tiers.length;
+    }
     if (!isProportional) {
       return tiers.length > 0 ? 100 / tiers.length : 100;
     }
@@ -128,7 +136,11 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
 
   // Fill line percentage across entire bar track
   let fillLinePct = 0;
-  if (isProportional) {
+  if (independentPlans) {
+    // The entered percentage is independent of the visual plan weights.
+    const unlockedWidth = tiers.slice(0, activeTierIndex + 1).reduce((sum, _, idx) => sum + getSegmentWidthPct(idx), 0);
+    fillLinePct = activeTierIndex >= 0 ? (percentage / 100) * unlockedWidth : 0;
+  } else if (isProportional) {
     fillLinePct = maxTotalThreshold > 0 ? Math.min(100, Math.max(0, (currentUsage / maxTotalThreshold) * 100)) : 0;
   } else if (tiers.length > 0) {
     let usageTierIdx = tiers.findIndex((t) => currentUsage <= t.threshold);
@@ -186,7 +198,14 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
     const rawRatio = (clientX - rect.left) / rect.width;
     const ratio = Math.max(0, Math.min(1, rawRatio));
 
-    if (isProportional) {
+    if (independentPlans) {
+      let boundary = 0;
+      for (let idx = 0; idx < tiers.length; idx++) {
+        boundary += getSegmentWidthPct(idx) / 100;
+        if (ratio < boundary) return idx;
+      }
+      return tiers.length - 1;
+    } else if (isProportional) {
       const targetUsage = ratio * maxTotalThreshold;
       let segIndex = tiers.findIndex((t) => targetUsage <= t.threshold);
       if (segIndex === -1) segIndex = tiers.length - 1;
@@ -206,6 +225,14 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
 
     const rawRatio = (clientX - rect.left) / rect.width;
     const ratio = Math.max(0, Math.min(1, rawRatio));
+
+    if (independentPlans) {
+      if (activeTierIndex < 0) return;
+      const unlockedRatio = tiers.slice(0, activeTierIndex + 1).reduce((sum, _, idx) => sum + getSegmentWidthPct(idx), 0) / 100;
+      const newUsage = Math.round(Math.min(1, ratio / unlockedRatio) * maxThreshold);
+      onUsageChange(newUsage, currentTierId);
+      return;
+    }
 
     let targetSegIndex: number;
     let targetUsage: number;
@@ -294,7 +321,7 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
   };
 
   return (
-    <div className={`progress-bar-wrapper ${isCompact ? 'compact' : ''}`}>
+    <div className={`progress-bar-wrapper ${isCompact ? 'compact' : ''}`} title={independentPlans ? `Manual percentage tracking. ${isProportional ? planNote ?? '' : 'Plan segments are equally sized.'}` : undefined}>
       <div
         ref={trackRef}
         className={`segmented-bar-track ${isEditing ? 'editable' : ''} ${isCompact ? 'compact' : ''}`}
@@ -347,8 +374,9 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
                 if (!isLocked) setHoveredIdx(idx);
               }}
               onMouseLeave={() => setHoveredIdx(null)}
-              title={
-                isLocked
+              title={independentPlans && isProportional
+                ? `${tier.name}. ${planNote ?? ''}`
+                : isLocked
                   ? `Locked: ${tier.name}`
                   : unit === 'credits'
                     ? `${tier.name} (${tier.threshold} credits)`

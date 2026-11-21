@@ -46,7 +46,7 @@ export function App() {
           if (defaultTool) {
             updatedTiers = tool.tiers.map((t) => {
               const defTier = defaultTool.tiers.find((dt) => dt.id === t.id);
-              return defTier ? { ...t, name: defTier.name, threshold: defTier.threshold } : t;
+              return defTier ? { ...t, name: defTier.name, threshold: defTier.threshold, proportionalWeight: defTier.proportionalWeight } : t;
             });
           }
 
@@ -65,7 +65,16 @@ export function App() {
           }
           return sanitizeToolData({
             ...tool,
+            ...(tool.id === 'codex' && defaultTool ? {
+              brandColor: defaultTool.brandColor,
+              brandColorSecondary: defaultTool.brandColorSecondary,
+              accentGlow: defaultTool.accentGlow,
+            } : {}),
             unit: defaultTool?.unit || tool.unit,
+            trackingMode: defaultTool?.trackingMode ?? tool.trackingMode,
+            planNote: defaultTool?.planNote ?? tool.planNote,
+            sourceUrl: defaultTool?.sourceUrl ?? tool.sourceUrl,
+            usageUrl: defaultTool?.usageUrl ?? tool.usageUrl,
             tiers: updatedTiers,
           });
         });
@@ -164,7 +173,7 @@ export function App() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <label
               className="proportional-toggle-wrapper"
-              title={isProportional ? "Tiers are sized proportionally to their threshold limits" : "Each tier is equal sized"}
+              title={isProportional ? "Tiers use proportional sizes; hover each bar for details" : "Each tier is equal sized"}
             >
               <input
                 type="checkbox"

@@ -360,6 +360,8 @@ export const ToolCard: React.FC<ToolCardProps> = ({
           isProportional={isProportional}
           isCompact={isCompact}
           unit={tool.unit}
+          independentPlans={tool.trackingMode === 'percentage'}
+          planNote={tool.planNote}
           onUsageChange={handleUsageChange}
           onSelectTier={handleTierSelect}
         />

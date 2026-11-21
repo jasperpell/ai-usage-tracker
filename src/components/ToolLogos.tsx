@@ -1,10 +1,23 @@
 import React from 'react';
 
 interface LogoProps {
-  type: 'claude' | 'copilot' | 'google' | 'cursor' | 'devin';
+  type: 'claude' | 'copilot' | 'google' | 'cursor' | 'devin' | 'codex' | 'replit';
 }
 
 export const ToolLogo: React.FC<LogoProps> = ({ type }) => {
+  if (type === 'codex') {
+    return (
+      <img src="/codex-outline.svg" alt="Codex" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+    );
+  }
+
+  if (type === 'replit') {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-label="Replit">
+        <path d="M5 2h7v7H5zM12 9h7v7h-7zM5 16h7v6H5z" />
+      </svg>
+    );
+  }
   if (type === 'claude') {
     return (
       <img src="/claude.webp" alt="Claude Code" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '12%' }} />
