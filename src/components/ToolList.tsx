@@ -54,14 +54,15 @@ export const ToolList: React.FC<ToolListProps> = ({
 }) => {
   const [activeId, setActiveId] = useState<string | null>(null);
 
-  const visibleTools = isEditing ? tools : tools.filter((tool) => {
-    if (tool.isHidden) return false;
+  const displayedTools = isEditing ? tools : tools.filter((tool) => !tool.isHidden);
+  const isFiltered = (tool: ToolUsageData) => {
     const activeTierIndex = tool.tiers.findIndex((tier) => tier.id === tool.currentTierId);
     const hasUnlockedTier = tool.tiers.some((tier, index) =>
       !tier.isPaid || tier.id === 'free' || index <= activeTierIndex
     );
-    return !hideLockedPlans || hasUnlockedTier;
-  });
+    return !isEditing && hideLockedPlans && !hasUnlockedTier;
+  };
+  const visibleTools = displayedTools.filter((tool) => !isFiltered(tool));
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -108,15 +109,22 @@ export const ToolList: React.FC<ToolListProps> = ({
         strategy={verticalListSortingStrategy}
       >
         <div className={`tools-list ${isCompact ? 'compact' : ''}`}>
-          {visibleTools.map((tool) => (
-            <ToolCard
+          {displayedTools.map((tool) => (
+            <div
               key={tool.id}
-              tool={tool}
-              isEditing={isEditing}
-              isProportional={isProportional}
-              isCompact={isCompact}
-              onUpdateTool={onUpdateTool}
-            />
+              className={`tool-list-item ${isFiltered(tool) ? 'filtered' : ''} ${isEditing ? 'editing' : ''}`}
+              aria-hidden={isFiltered(tool) || undefined}
+            >
+              <div className="tool-list-item-content">
+                <ToolCard
+                  tool={tool}
+                  isEditing={isEditing}
+                  isProportional={isProportional}
+                  isCompact={isCompact}
+                  onUpdateTool={onUpdateTool}
+                />
+              </div>
+            </div>
           ))}
           {!isEditing && visibleTools.length === 0 && (
             <div

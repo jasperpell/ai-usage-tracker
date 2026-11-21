@@ -261,12 +261,48 @@ body.compact-view {
 .tools-list {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  transition: gap 0.3s ease;
 }
 
-.tools-list.compact {
-  gap: 0.85rem;
+.tool-list-item {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 0.3s ease, opacity 0.25s ease, visibility 0s linear;
+}
+
+.tool-list-item-content {
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 1.25rem;
+  transition: padding-bottom 0.3s ease;
+}
+
+.tools-list.compact .tool-list-item-content {
+  padding-bottom: 0.85rem;
+}
+
+.tool-list-item.editing .tool-list-item-content {
+  overflow: visible;
+}
+
+.tool-list-item.filtered {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: grid-template-rows 0.3s ease, opacity 0.25s ease, visibility 0s linear 0.3s;
+}
+
+.tool-list-item.filtered .tool-list-item-content {
+  padding-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-list-item,
+  .tool-list-item.filtered,
+  .tool-list-item-content {
+    transition: none;
+  }
 }
 
 /* Tool Card Container */
