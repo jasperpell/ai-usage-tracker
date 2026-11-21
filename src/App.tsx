@@ -91,7 +91,7 @@ export function App() {
     } catch (e) {
       console.error('Failed to load usage tracker state from localStorage:', e);
     }
-    return sortHiddenToBottom(DEFAULT_AGENTS.map(sanitizeToolData));
+    return sortHiddenToBottom(DEFAULT_AGENTS.map(sanitizeToolData).sort((a, b) => a.name.localeCompare(b.name)));
   });
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
@@ -161,7 +161,7 @@ export function App() {
       console.error('Failed to clear usage tracker state from localStorage:', e);
     }
     skipNextSave.current = true;
-    setTools(sortHiddenToBottom(DEFAULT_AGENTS.map(sanitizeToolData)));
+    setTools(sortHiddenToBottom(DEFAULT_AGENTS.map(sanitizeToolData).sort((a, b) => a.name.localeCompare(b.name))));
     setIsProportional(true);
     setHideLockedPlans(false);
   };
