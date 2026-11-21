@@ -259,6 +259,7 @@ body.compact-view {
 .tools-list {
   display: flex;
   flex-direction: column;
+  margin-inline: -0.5rem;
 }
 
 .tool-list-item {
@@ -271,6 +272,7 @@ body.compact-view {
 .tool-list-item-content {
   min-height: 0;
   overflow: hidden;
+  padding-inline: 0.5rem;
   padding-bottom: 1.25rem;
   transition: padding-bottom 0.3s ease;
 }
