@@ -19,64 +19,46 @@ const sortHiddenToBottom = (list: ToolUsageData[]): ToolUsageData[] => {
   return [...visible, ...hidden];
 };
 
+const defaultTools = (): ToolUsageData[] =>
+  sortHiddenToBottom(DEFAULT_AGENTS.map(sanitizeToolData).sort((a, b) => a.name.localeCompare(b.name)));
+
 export function App() {
   const skipNextSave = useRef(false);
   const [tools, setTools] = useState<ToolUsageData[]>(() => {
-    // Clear old stored states
-    [
-      'vibe_coding_usage_tracker_tools_v1',
-      'vibe_coding_usage_tracker_tools_v2',
-      'vibe_coding_usage_tracker_tools_v3',
-      'vibe_coding_usage_tracker_tools_v4',
-      'vibe_coding_usage_tracker_tools_v5',
-      'vibe_coding_usage_tracker_tools_v6',
-      'vibe_coding_usage_tracker_tools_v7',
-      'vibe_coding_usage_tracker_tools_v8',
-      'vibe_coding_usage_tracker_tools_v9',
-    ].forEach((k) => {
-      try { localStorage.removeItem(k); } catch {}
-    });
-
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed: ToolUsageData[] = JSON.parse(saved);
         const mapped = parsed.map((tool) => {
           const defaultTool = DEFAULT_AGENTS.find((t) => t.id === tool.id);
-          let updatedTiers = tool.tiers;
-          if (defaultTool) {
-            updatedTiers = tool.tiers.map((t) => {
-              const defTier = defaultTool.tiers.find((dt) => dt.id === t.id);
-              return defTier ? { ...t, name: defTier.name, threshold: defTier.threshold, proportionalWeight: defTier.proportionalWeight } : t;
-            });
-          }
+          if (!defaultTool) return sanitizeToolData(tool);
 
-          if (tool.id === 'claude-code') {
-            const hasMaxTiers = tool.tiers.some((t) => t.id === 'max-5x');
-            if (!hasMaxTiers && defaultTool) {
-              updatedTiers = defaultTool.tiers;
-            }
-          }
-          if (tool.id === 'github-copilot') {
-            const hasStudentTier = tool.tiers.some((t) => t.id === 'student');
-            const hasFree50 = tool.tiers.some((t) => t.id === 'free' && t.threshold === 50);
-            if ((hasStudentTier || !hasFree50) && defaultTool) {
-              updatedTiers = defaultTool.tiers;
-            }
-          }
+          const savedTier = tool.tiers.find((tier) => tier.id === tool.currentTierId) ?? tool.tiers[0];
+          const currentTierId = tool.currentTierId === 'none' || defaultTool.tiers.some((tier) => tier.id === tool.currentTierId)
+            ? tool.currentTierId
+            : 'none';
+          // Legacy plans stored usage in the selected tier's units. Keep the
+          // displayed percentage when switching to independent plan tracking.
+          const currentUsage = defaultTool.trackingMode === 'percentage' && tool.trackingMode !== 'percentage'
+            ? savedTier?.threshold > 0
+              ? Math.max(0, Math.min(100, Math.round((tool.currentUsage / savedTier.threshold) * 100)))
+              : 0
+            : tool.currentUsage;
           return sanitizeToolData({
             ...tool,
-            ...(tool.id === 'codex' && defaultTool ? {
+            ...(tool.id === 'codex' ? {
               brandColor: defaultTool.brandColor,
               brandColorSecondary: defaultTool.brandColorSecondary,
               accentGlow: defaultTool.accentGlow,
             } : {}),
-            unit: defaultTool?.unit || tool.unit,
-            trackingMode: defaultTool?.trackingMode ?? tool.trackingMode,
-            planNote: defaultTool?.planNote ?? tool.planNote,
-            sourceUrl: defaultTool?.sourceUrl ?? tool.sourceUrl,
-            usageUrl: defaultTool?.usageUrl ?? tool.usageUrl,
-            tiers: updatedTiers,
+            currentTierId,
+            currentUsage,
+            unit: defaultTool.unit,
+            trackingMode: defaultTool.trackingMode,
+            planNote: defaultTool.planNote,
+            sourceUrl: defaultTool.sourceUrl,
+            usageUrl: defaultTool.usageUrl,
+            tiers: defaultTool.tiers,
           });
         });
         
@@ -91,7 +73,7 @@ export function App() {
     } catch (e) {
       console.error('Failed to load usage tracker state from localStorage:', e);
     }
-    return sortHiddenToBottom(DEFAULT_AGENTS.map(sanitizeToolData).sort((a, b) => a.name.localeCompare(b.name)));
+    return defaultTools();
   });
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
@@ -161,7 +143,7 @@ export function App() {
       console.error('Failed to clear usage tracker state from localStorage:', e);
     }
     skipNextSave.current = true;
-    setTools(sortHiddenToBottom(DEFAULT_AGENTS.map(sanitizeToolData).sort((a, b) => a.name.localeCompare(b.name))));
+    setTools(defaultTools());
     setIsProportional(true);
     setHideLockedPlans(false);
   };

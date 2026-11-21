@@ -14,7 +14,7 @@ export const DEFAULT_AGENTS: AgentUsageData[] = [
     isPaidTier: false,
     isHidden: false,
     trackingMode: 'percentage',
-    planNote: 'Proportional widths use monthly plan prices as a proxy, not usage limits; Free and Enterprise/Edu use placeholder widths. Business uses the monthly per-seat price. Codex limits depend on your plan and work; API billing is separate.',
+    planNote: 'Proportional widths use monthly plan prices as a proxy, not usage limits; Free and Enterprise/Edu use placeholder widths. Business seats use monthly per-seat prices. Codex limits depend on your plan and work; API billing is separate.',
     sourceUrl: 'https://learn.chatgpt.com/docs/pricing',
     usageUrl: 'https://chatgpt.com/codex/settings/usage',
     tiers: [
@@ -24,7 +24,8 @@ export const DEFAULT_AGENTS: AgentUsageData[] = [
       { id: 'pro-100', name: 'Pro $100', threshold: 100, isPaid: true, proportionalWeight: 100 },
       { id: 'pro-200', name: 'Pro $200', threshold: 100, isPaid: true, proportionalWeight: 200 },
       { id: 'pro-500', name: 'Pro $500', threshold: 100, isPaid: true, proportionalWeight: 500 },
-      { id: 'business', name: 'Business', threshold: 100, isPaid: true, proportionalWeight: 25 },
+      { id: 'business', name: 'Business Standard', threshold: 100, isPaid: true, proportionalWeight: 25 },
+      { id: 'business-premium', name: 'Business Premium', threshold: 100, isPaid: true, proportionalWeight: 125 },
       { id: 'enterprise-edu', name: 'Enterprise / Edu', threshold: 100, isPaid: true, proportionalWeight: 8 },
     ],
   },
@@ -51,7 +52,7 @@ export const DEFAULT_AGENTS: AgentUsageData[] = [
       { id: 'enterprise', name: 'Enterprise', threshold: 100, isPaid: true, proportionalWeight: 20 },
     ],
   },
-  { // Claude Code stats: updated on 08-06-2026
+  { // Claude Code plan information checked 2026-11-21: https://claude.com/pricing
     id: 'claude-code',
     name: 'Claude Code',
     tagline: 'Anthropic Agentic CLI & Coding Assistant',
@@ -63,28 +64,17 @@ export const DEFAULT_AGENTS: AgentUsageData[] = [
     currentUsage: 0,
     isPaidTier: true,
     isHidden: false,
+    trackingMode: 'percentage',
+    planNote: 'Track the percentage of your Claude weekly allowance used across Claude and Claude Code. Proportional widths represent weekly usage relative to Pro: Max 5x and Ultra 10x. Pro and Max also have five-hour limits; verified Ultra accounts do not.',
+    sourceUrl: 'https://claude.com/pricing',
+    usageUrl: 'https://claude.ai/settings/usage',
     tiers: [
-      {
-        id: 'pro',
-        name: 'Pro',
-        threshold: 100,
-        isPaid: true
-      },
-      {
-        id: 'max-5x',
-        name: 'Max 5x',
-        threshold: 500,
-        isPaid: true
-      },
-      {
-        id: 'max-20x',
-        name: 'Max 20x',
-        threshold: 2000,
-        isPaid: true
-      }
+      { id: 'pro', name: 'Pro', threshold: 100, isPaid: true, proportionalWeight: 1 },
+      { id: 'max-5x', name: 'Max', threshold: 100, isPaid: true, proportionalWeight: 5 },
+      { id: 'max-20x', name: 'Ultra', threshold: 100, isPaid: true, proportionalWeight: 10 },
     ]
   },
-  { // GitHub Copilot stats: updated on 08-06-2026
+  { // GitHub Copilot plan information checked 2026-11-21: https://docs.github.com/en/copilot/get-started/plans
     id: 'github-copilot',
     name: 'GitHub Copilot',
     tagline: 'AI Pair Programmer & Code Completion',
@@ -96,35 +86,18 @@ export const DEFAULT_AGENTS: AgentUsageData[] = [
     currentUsage: 0,
     isPaidTier: false,
     isHidden: false,
-    unit: 'credits',
+    trackingMode: 'percentage',
+    planNote: 'Proportional widths use total monthly GitHub AI Credits for Pro (1,500), Pro+ (7,000), and Max (20,000), including base and flex credits. Free has an unpublished allowance and uses a placeholder width. Credit availability varies by feature.',
+    sourceUrl: 'https://docs.github.com/en/copilot/get-started/plans',
+    usageUrl: 'https://github.com/settings/billing',
     tiers: [
-      {
-        id: 'free',
-        name: 'Free',
-        threshold: 50,
-        isPaid: false
-      },
-      {
-        id: 'pro',
-        name: 'Pro',
-        threshold: 300,
-        isPaid: true
-      },
-      {
-        id: 'pro+',
-        name: 'Pro+',
-        threshold: 1500,
-        isPaid: true
-      },
-      {
-        id: 'max',
-        name: 'Max',
-        threshold: 5000,
-        isPaid: true
-      }
+      { id: 'free', name: 'Free', threshold: 100, isPaid: false, proportionalWeight: 1500 },
+      { id: 'pro', name: 'Pro', threshold: 100, isPaid: true, proportionalWeight: 1500 },
+      { id: 'pro+', name: 'Pro+', threshold: 100, isPaid: true, proportionalWeight: 7000 },
+      { id: 'max', name: 'Max', threshold: 100, isPaid: true, proportionalWeight: 20000 },
     ]
   },
-  {
+  { // Antigravity plan information checked 2026-11-21: https://antigravity.google/blog/changes-to-antigravity-plans
     id: 'google-antigravity',
     name: 'Google Antigravity',
     tagline: 'Advanced Agentic Coding',
@@ -136,40 +109,18 @@ export const DEFAULT_AGENTS: AgentUsageData[] = [
     currentUsage: 0,
     isPaidTier: false,
     isHidden: false,
+    trackingMode: 'percentage',
+    planNote: 'Track the percentage of your applicable quota used. Widths for Pro and Ultra reflect Google’s published 1x, 5x, and 20x Gemini rate-limit ratios; Individual and Plus widths are placeholders. Other models have separate limits. Pro and Ultra have five-hour and weekly limits; Individual and Plus refresh weekly.',
+    sourceUrl: 'https://antigravity.google/blog/changes-to-antigravity-plans',
     tiers: [
-      {
-        id: 'individual',
-        name: 'Individual',
-        threshold: 100,
-        isPaid: false
-      },
-      {
-        id: 'plus',
-        name: 'Google AI Plus',
-        threshold: 200,
-        isPaid: true
-      },
-      {
-        id: 'pro',
-        name: 'Google AI Pro',
-        threshold: 500,
-        isPaid: true
-      },
-      {
-        id: 'ultra-5x',
-        name: 'Google AI Ultra (5x)',
-        threshold: 2500,
-        isPaid: true
-      },
-      {
-        id: 'ultra-20x',
-        name: 'Google AI Ultra (20x)',
-        threshold: 10000,
-        isPaid: true
-      }
+      { id: 'individual', name: 'Individual', threshold: 100, isPaid: false, proportionalWeight: 1 },
+      { id: 'plus', name: 'Google AI Plus', threshold: 100, isPaid: true, proportionalWeight: 1 },
+      { id: 'pro', name: 'Google AI Pro', threshold: 100, isPaid: true, proportionalWeight: 1 },
+      { id: 'ultra-5x', name: 'Google AI Ultra (5x)', threshold: 100, isPaid: true, proportionalWeight: 5 },
+      { id: 'ultra-20x', name: 'Google AI Ultra (20x)', threshold: 100, isPaid: true, proportionalWeight: 20 },
     ]
   },
-  {
+  { // Cursor plan information checked 2026-11-21: https://cursor.com/docs/models-and-pricing
     id: 'cursor',
     name: 'Cursor',
     tagline: 'The AI-first Code Editor',
@@ -181,34 +132,19 @@ export const DEFAULT_AGENTS: AgentUsageData[] = [
     currentUsage: 0,
     isPaidTier: false,
     isHidden: false,
+    trackingMode: 'percentage',
+    planNote: 'Paid plan widths reflect the published weekly Cursor model usage relative to Plus, shared with Grok; Free is a placeholder. Third-party models are billed separately. Legacy Cursor plans have different monthly pools and remain available to existing customers.',
+    sourceUrl: 'https://cursor.com/docs/models-and-pricing',
+    usageUrl: 'https://grok.com/dashboard',
     tiers: [
-      {
-        id: 'free',
-        name: 'Hobby',
-        threshold: 100,
-        isPaid: false
-      },
-      {
-        id: 'pro',
-        name: 'Pro',
-        threshold: 1000,
-        isPaid: true
-      },
-      {
-        id: 'pro+',
-        name: 'Pro+',
-        threshold: 3000,
-        isPaid: true
-      },
-      {
-        id: 'ultra',
-        name: 'Ultra',
-        threshold: 20000,
-        isPaid: true
-      }
+      { id: 'free', name: 'Free', threshold: 100, isPaid: false, proportionalWeight: 1 },
+      { id: 'plus', name: 'Plus', threshold: 100, isPaid: true, proportionalWeight: 1 },
+      { id: 'premium', name: 'Premium', threshold: 100, isPaid: true, proportionalWeight: 4 },
+      { id: 'super', name: 'Super', threshold: 100, isPaid: true, proportionalWeight: 15 },
+      { id: 'ultra-current', name: 'Ultra', threshold: 100, isPaid: true, proportionalWeight: 50 },
     ]
   },
-  {
+  { // Devin plan information checked 2026-11-21: https://docs.devin.ai/admin/billing/self-serve
     id: 'devin',
     name: 'Devin',
     tagline: 'The First AI Software Engineer',
@@ -220,25 +156,16 @@ export const DEFAULT_AGENTS: AgentUsageData[] = [
     currentUsage: 0,
     isPaidTier: false,
     isHidden: false,
+    trackingMode: 'percentage',
+    planNote: 'Widths use monthly plan prices as a proxy, not usage limits; Free and Enterprise use placeholders. Pro has daily and weekly quotas; Max has a weekly quota. Teams uses shared prepaid credits instead of an included per-member quota.',
+    sourceUrl: 'https://docs.devin.ai/admin/billing/self-serve',
+    usageUrl: 'https://app.devin.ai/settings/usage',
     tiers: [
-      {
-        id: 'free',
-        name: 'Free',
-        threshold: 50,
-        isPaid: false
-      },
-      {
-        id: 'pro',
-        name: 'Pro',
-        threshold: 300,
-        isPaid: true
-      },
-      {
-        id: 'max',
-        name: 'Max',
-        threshold: 3000,
-        isPaid: true
-      }
+      { id: 'free', name: 'Free', threshold: 100, isPaid: false, proportionalWeight: 20 },
+      { id: 'pro', name: 'Pro', threshold: 100, isPaid: true, proportionalWeight: 20 },
+      { id: 'max', name: 'Max', threshold: 100, isPaid: true, proportionalWeight: 200 },
+      { id: 'teams', name: 'Teams', threshold: 100, isPaid: true, proportionalWeight: 80 },
+      { id: 'enterprise', name: 'Enterprise', threshold: 100, isPaid: true, proportionalWeight: 20 },
     ]
   }
 ];

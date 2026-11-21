@@ -355,9 +355,9 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
         {/* Segment Blocks */}
         {tiers.map((tier, idx) => {
           const isFreeTier = !tier.isPaid || tier.id === 'free';
-          const isLocked = !isFreeTier && idx > activeTierIndex;
+          const isLocked = activeTierIndex < 0 || (!isFreeTier && idx > activeTierIndex);
           const isCurrent = idx === activeTierIndex;
-          const isUnlocked = isFreeTier || idx <= activeTierIndex;
+          const isUnlocked = !isLocked;
           const segWidthPct = getSegmentWidthPct(idx);
 
           return (
@@ -445,7 +445,7 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
       <div className="tier-ticks-row">
         {tiers.map((tier, idx) => {
           const isFreeTier = !tier.isPaid || tier.id === 'free';
-          const isLocked = !isFreeTier && idx > activeTierIndex;
+          const isLocked = activeTierIndex < 0 || (!isFreeTier && idx > activeTierIndex);
           const segWidthPct = getSegmentWidthPct(idx);
           return (
             <div
