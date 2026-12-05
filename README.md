@@ -1,4 +1,4 @@
-# AI Vibe-Coding Usage Tracker
+# Vibe-Coding Usage Tracker
 
 A browser dashboard for keeping AI coding-assistant usage and paid plans on one screen.
 
