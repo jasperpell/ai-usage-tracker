@@ -307,6 +307,7 @@ body.compact-view {
   .tool-list-item-content {
     transition: none;
   }
+
 }
 
 /* Tool Card Container */
@@ -1210,4 +1211,539 @@ body.compact-view {
 
 .btn-reset:hover svg {
   transform: rotate(-180deg);
+}
+
+.app-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.subscription-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.subscription-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.page-section-heading {
+  font-family: var(--font-heading);
+  font-size: 1.55rem;
+  line-height: 1.3;
+}
+
+.usage-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.subscription-heading-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.subscription-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.35rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.subscription-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.subscription-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  column-gap: 1rem;
+  row-gap: 0.75rem;
+  padding: 0.7rem;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-card);
+  border-radius: 0.8rem;
+  overflow: hidden;
+}
+
+.subscription-row.is-editing {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.15fr) 2.25rem minmax(0, 1fr);
+}
+
+.subscription-theme-underline {
+  position: absolute;
+  right: -1px;
+  bottom: 0;
+  left: -1px;
+  height: 2px;
+  pointer-events: none;
+}
+
+.subscription-row-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+}
+
+.subscription-row-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 1.15rem;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.subscription-row-logo img,
+.subscription-row-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.subscription-row-details {
+  display: contents;
+}
+
+.subscription-row-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.subscription-row-details strong {
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.subscription-status {
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.subscription-status.active {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.13);
+}
+
+.subscription-status.expired {
+  color: var(--text-muted);
+  background: rgba(156, 163, 175, 0.12);
+}
+
+.subscription-countdown {
+  align-self: center;
+  justify-self: end;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.subscription-row-controls {
+  display: contents;
+}
+
+.subscription-row-controls label,
+.subscription-add-menu-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.subscription-field-label {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.subscription-row-controls select,
+.subscription-row-controls input,
+.subscription-add-menu-fields select,
+.subscription-add-menu-fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.5rem;
+  color: var(--text-main);
+  background: rgba(8, 10, 17, 0.75);
+  border: 1px solid var(--border-card-active);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.subscription-row-controls option,
+.subscription-add-menu-fields option {
+  color: var(--text-main);
+  background: var(--bg-dark);
+}
+
+.subscription-add,
+.subscription-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.65rem;
+  color: var(--text-main);
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 0.55rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.subscription-add:hover,
+.subscription-remove:hover {
+  background: rgba(59, 130, 246, 0.25);
+  border-color: rgba(96, 165, 250, 0.55);
+}
+
+.subscription-add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.subscription-remove {
+  width: 2.25rem;
+  padding: 0;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.subscription-remove:hover {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.subscription-add-anchor {
+  position: relative;
+  z-index: 20;
+  flex: 0 0 4.2rem;
+  width: 4.2rem;
+  height: 2.25rem;
+}
+
+.subscription-add-anchor > .subscription-add {
+  width: 100%;
+  height: 100%;
+}
+
+.subscription-add-menu {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: min(24rem, calc(100vw - 2rem));
+  padding: 0;
+  color: var(--text-main);
+  background: linear-gradient(145deg, rgba(29, 34, 50, 0.99), rgba(15, 18, 29, 0.99));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.9rem;
+  box-shadow: 0 18px 56px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.025);
+  overflow: hidden;
+  clip-path: inset(0 0 calc(100% - 2.25rem) calc(100% - 4.2rem) round 0.55rem);
+  transform-origin: top right;
+  animation: subscription-menu-open 220ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes subscription-menu-open {
+  0% {
+    opacity: 0.85;
+    clip-path: inset(0 0 calc(100% - 2.25rem) calc(100% - 4.2rem) round 0.55rem);
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 round 0.9rem);
+    transform: scale(1);
+  }
+}
+
+.subscription-add-menu.is-closing {
+  animation: subscription-menu-close 220ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes subscription-menu-close {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 round 0.9rem);
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.85;
+    clip-path: inset(0 0 calc(100% - 2.25rem) calc(100% - 4.2rem) round 0.55rem);
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subscription-add-menu,
+  .subscription-add-menu.is-closing {
+    animation: none;
+  }
+}
+
+.subscription-add-menu-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.subscription-add-menu-header {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.9rem 1.15rem;
+  background: rgba(255, 255, 255, 0.025);
+  border-bottom: 1px solid var(--border-card);
+}
+
+.subscription-add-menu-header h2 {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.subscription-add-menu-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  padding: 1.1rem 1.15rem 1.25rem;
+}
+
+.subscription-add-menu-fields select,
+.subscription-add-menu-fields input {
+  min-height: 2.7rem;
+  padding: 0.55rem 0.7rem;
+  border-color: rgba(255, 255, 255, 0.13);
+  background: rgba(7, 9, 15, 0.68);
+  font-size: 0.82rem;
+}
+
+.subscription-end-date-control {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.subscription-end-date-control .subscription-date-field {
+  flex: 1;
+}
+
+.subscription-add-end-date {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.45rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+  color: #b7c0d0;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.subscription-add-end-date:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.subscription-row-controls .subscription-add-end-date {
+  width: 100%;
+}
+
+.subscription-add-menu-fields .subscription-add-end-date {
+  min-height: 2.7rem;
+  padding-inline: 0.7rem;
+}
+
+.subscription-clear-end-date {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: #c4cad5;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.subscription-clear-end-date:hover {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.subscription-add-menu-fields .subscription-clear-end-date {
+  flex-basis: 2.7rem;
+  width: 2.7rem;
+  height: 2.7rem;
+}
+
+.subscription-add-menu-fields select:focus,
+.subscription-add-menu-fields input:focus {
+  outline: none;
+  border-color: rgba(96, 165, 250, 0.8);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+}
+
+.subscription-row-controls input[type='date'],
+.subscription-add-menu-fields input[type='date'] {
+  color-scheme: dark;
+}
+
+.subscription-date-input {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.subscription-date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.subscription-date-input input[type='date'] {
+  padding-right: 2.5rem;
+}
+
+.subscription-date-picker-button {
+  position: absolute;
+  top: 50%;
+  right: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  color: #d3dbea;
+  background: transparent;
+  border: 0;
+  border-radius: 0.35rem;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.subscription-date-picker-button:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.subscription-date-picker-button svg {
+  pointer-events: none;
+}
+
+.subscription-row-controls input[type='date']::-webkit-calendar-picker-indicator,
+.subscription-add-menu-fields input[type='date']::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  cursor: pointer;
+}
+
+.subscription-add-menu-fields .subscription-field-label {
+  color: #b7c0d0;
+  font-size: 0.7rem;
+  letter-spacing: 0.025em;
+}
+
+.subscription-add-menu-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  padding: 0 1.15rem 1rem;
+}
+
+.subscription-cancel {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.75rem;
+  color: #c4cad5;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.55rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.subscription-cancel:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--text-main);
+}
+
+@media (max-width: 700px) {
+  .subscription-row {
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+  }
+
+  .subscription-row.is-editing {
+    grid-template-columns: 1fr;
+  }
+
+  .subscription-row-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.25rem;
+    align-items: end;
+    gap: 0.75rem;
+  }
+
+  .subscription-row-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .subscription-countdown {
+    justify-self: end;
+  }
 }

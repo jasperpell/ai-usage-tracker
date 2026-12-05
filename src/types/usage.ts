@@ -6,6 +6,12 @@ export interface TierDefinition {
   proportionalWeight?: number; // Visual weight for independent plans, not a usage quota.
 }
 
+export interface Subscription {
+  serviceId: string;
+  tierId: string;
+  endDate?: string;
+}
+
 export interface AgentUsageData {
   id: string;
   name: string;

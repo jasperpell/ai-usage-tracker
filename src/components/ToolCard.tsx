@@ -160,25 +160,6 @@ export const ToolCard: React.FC<ToolCardProps> = ({
   if (percentage >= 95) statusClass = 'alert';
   else if (percentage >= 80) statusClass = 'warning';
 
-  const handleTierSelect = (tierId: string) => {
-    const hasFreeTier = tool.tiers.some((t) => !t.isPaid || t.id === 'free');
-    let targetTierId = tierId;
-    if (tierId === 'none' && hasFreeTier) {
-      const freeTier = tool.tiers.find((t) => !t.isPaid || t.id === 'free') || tool.tiers[0];
-      targetTierId = freeTier.id;
-    }
-
-    const selectedTier = tool.tiers.find((t) => t.id === targetTierId);
-    const newMaxThreshold = selectedTier ? selectedTier.threshold : 0;
-    const newUsage = Math.min(tool.currentUsage, newMaxThreshold);
-    onUpdateTool({
-      ...tool,
-      currentTierId: targetTierId,
-      currentUsage: newUsage,
-      isPaidTier: selectedTier ? selectedTier.isPaid : tool.isPaidTier,
-    });
-  };
-
   const handleUsageChange = (newUsage: number, newTierId?: string) => {
     if (resetFrameRef.current !== null) cancelAnimationFrame(resetFrameRef.current);
     resetFrameRef.current = null;
@@ -415,7 +396,6 @@ export const ToolCard: React.FC<ToolCardProps> = ({
           independentPlans={tool.trackingMode === 'percentage'}
           planNote={tool.planNote}
           onUsageChange={handleUsageChange}
-          onSelectTier={handleTierSelect}
         />
       </div>
     </div>

@@ -1,10 +1,18 @@
 import { useState, useEffect, useRef } from 'react';
 import { ToolList } from './components/ToolList';
-import { ToolUsageData } from './types/usage';
+import { Subscription, ToolUsageData } from './types/usage';
 import { DEFAULT_AGENTS } from './data/agents';
+import { SubscriptionManager } from './components/SubscriptionManager';
+import {
+  getEffectiveTierId,
+  getLocalDateString,
+  isValidEndDate,
+  migrateLegacyTierSelections,
+} from './utils/subscriptions';
 import { RotateCcw, Pencil, Check } from 'lucide-react';
 
 const STORAGE_KEY = 'vibe_coding_usage_tracker_tools_v10';
+const SUBSCRIPTIONS_STORAGE_KEY = 'vibe_coding_usage_tracker_subscriptions_v1';
 
 const sanitizeToolData = (tool: ToolUsageData): ToolUsageData => {
   return {
@@ -22,8 +30,46 @@ const sortHiddenToBottom = (list: ToolUsageData[]): ToolUsageData[] => {
 const defaultTools = (): ToolUsageData[] =>
   sortHiddenToBottom(DEFAULT_AGENTS.map(sanitizeToolData).sort((a, b) => a.name.localeCompare(b.name)));
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const loadSubscriptions = (): Subscription[] => {
+  try {
+    const savedSubscriptions = localStorage.getItem(SUBSCRIPTIONS_STORAGE_KEY);
+    if (savedSubscriptions !== null) {
+      const parsed: unknown = JSON.parse(savedSubscriptions);
+      if (!Array.isArray(parsed)) throw new Error('Saved subscriptions must be an array.');
+      const seenServices = new Set<string>();
+      return parsed.flatMap((entry): Subscription[] => {
+        if (!isRecord(entry) || typeof entry.serviceId !== 'string' || typeof entry.tierId !== 'string') return [];
+        const tool = DEFAULT_AGENTS.find((item) => item.id === entry.serviceId);
+        const tier = tool?.tiers.find((item) => item.id === entry.tierId);
+        if (!tool || !tier?.isPaid || seenServices.has(entry.serviceId)) return [];
+        if (entry.endDate !== undefined && (typeof entry.endDate !== 'string' || !isValidEndDate(entry.endDate))) return [];
+        seenServices.add(entry.serviceId);
+        return [{
+          serviceId: entry.serviceId,
+          tierId: entry.tierId,
+          ...(typeof entry.endDate === 'string' ? { endDate: entry.endDate } : {}),
+        }];
+      });
+    }
+
+    const legacyTools = localStorage.getItem(STORAGE_KEY);
+    if (!legacyTools) return [];
+    const parsedTools: unknown = JSON.parse(legacyTools);
+    if (!Array.isArray(parsedTools)) throw new Error('Saved tools must be an array.');
+    return migrateLegacyTierSelections(parsedTools, DEFAULT_AGENTS);
+  } catch (error) {
+    console.error('Failed to load subscription state from localStorage:', error);
+    return [];
+  }
+};
+
 export function App() {
   const skipNextSave = useRef(false);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>(loadSubscriptions);
+  const [today, setToday] = useState(getLocalDateString);
   const [tools, setTools] = useState<ToolUsageData[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -93,6 +139,25 @@ export function App() {
     }
   });
 
+  const toolsWithAccess = tools.map((tool) => {
+    const currentTierId = getEffectiveTierId(tool, subscriptions, today);
+    const currentTier = tool.tiers.find((tier) => tier.id === currentTierId);
+    return {
+      ...tool,
+      currentTierId,
+      isPaidTier: currentTier?.isPaid ?? false,
+    };
+  });
+
+  useEffect(() => {
+    const refreshToday = () => setToday(getLocalDateString());
+    const timer = window.setInterval(refreshToday, 60_000);
+    document.addEventListener('visibilitychange', refreshToday);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshToday);
+    };
+  }, []);
 
   // Persist tracker state together so reset can leave storage empty.
   useEffect(() => {
@@ -116,6 +181,14 @@ export function App() {
     }
   }, [tools, isProportional, hideLockedPlans]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(SUBSCRIPTIONS_STORAGE_KEY, JSON.stringify(subscriptions));
+    } catch (error) {
+      console.error('Failed to save subscription state to localStorage:', error);
+    }
+  }, [subscriptions]);
+
   // Always-on compact view
   useEffect(() => {
     document.body.classList.add('compact-view');
@@ -127,11 +200,27 @@ export function App() {
     setTools((prev) => {
       const updated = prev.map((t) => {
         if (t.id !== updatedTool.id) return t;
-        const usageChanged = t.currentUsage !== updatedTool.currentUsage || t.currentTierId !== updatedTool.currentTierId;
-        return sanitizeToolData({ ...updatedTool, updatedAt: usageChanged ? updatedAt : t.updatedAt });
+        const usageChanged = t.currentUsage !== updatedTool.currentUsage;
+        return sanitizeToolData({
+          ...updatedTool,
+          currentTierId: t.currentTierId,
+          isPaidTier: t.isPaidTier,
+          updatedAt: usageChanged ? updatedAt : t.updatedAt,
+        });
       });
       return sortHiddenToBottom(updated);
     });
+  };
+
+  const handleSaveSubscription = (subscription: Subscription) => {
+    setSubscriptions((prev) => [
+      ...prev.filter((item) => item.serviceId !== subscription.serviceId),
+      subscription,
+    ]);
+  };
+
+  const handleRemoveSubscription = (serviceId: string) => {
+    setSubscriptions((prev) => prev.filter((subscription) => subscription.serviceId !== serviceId));
   };
 
   const handleToolsReorder = (newTools: ToolUsageData[]) => {
@@ -149,6 +238,7 @@ export function App() {
     }
     skipNextSave.current = true;
     setTools(defaultTools());
+    setSubscriptions([]);
     setIsProportional(true);
     setHideLockedPlans(false);
   };
@@ -214,16 +304,27 @@ export function App() {
 
       <div className="app-container compact">
         {/* Main Sortable Tool Cards List */}
-        <main>
-          <ToolList
+        <main className="app-content">
+          <SubscriptionManager
             tools={tools}
+            subscriptions={subscriptions}
+            today={today}
             isEditing={isEditing}
-            hideLockedPlans={hideLockedPlans}
-            isProportional={isProportional}
-            isCompact={true}
-            onToolsReorder={handleToolsReorder}
-            onUpdateTool={handleUpdateTool}
+            onSave={handleSaveSubscription}
+            onRemove={handleRemoveSubscription}
           />
+          <section className="usage-section" aria-labelledby="usage-heading">
+            <h1 id="usage-heading" className="page-section-heading">Usage</h1>
+            <ToolList
+              tools={toolsWithAccess}
+              isEditing={isEditing}
+              hideLockedPlans={hideLockedPlans}
+              isProportional={isProportional}
+              isCompact={true}
+              onToolsReorder={handleToolsReorder}
+              onUpdateTool={handleUpdateTool}
+            />
+          </section>
         </main>
       </div>
     </div>

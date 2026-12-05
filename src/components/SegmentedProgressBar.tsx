@@ -1,5 +1,5 @@
 import React, { useRef, useState, useLayoutEffect } from 'react';
-import { Lock, Unlock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { TierDefinition } from '../types/usage';
 
 interface SegmentedProgressBarProps {
@@ -14,7 +14,6 @@ interface SegmentedProgressBarProps {
   independentPlans?: boolean;
   planNote?: string;
   onUsageChange?: (usage: number, tierId?: string) => void;
-  onSelectTier?: (tierId: string) => void;
 }
 
 export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
@@ -29,7 +28,6 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
   independentPlans = false,
   planNote,
   onUsageChange,
-  onSelectTier,
 }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -357,7 +355,6 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
           const isFreeTier = !tier.isPaid || tier.id === 'free';
           const isLocked = activeTierIndex < 0 || (!isFreeTier && idx > activeTierIndex);
           const isCurrent = idx === activeTierIndex;
-          const isUnlocked = !isLocked;
           const segWidthPct = getSegmentWidthPct(idx);
 
           return (
@@ -383,40 +380,15 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
                     : tier.name
               }
             >
-              {/* Unlocked Icon in Edit Mode for unlocked paid tiers (Free tiers cannot be locked/relocked) */}
-              {isEditing && isUnlocked && !isFreeTier && (
-                <div
-                  className="segment-unlock-icon"
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (onSelectTier) {
-                      const prevTierId = idx > 0 ? tiers[idx - 1].id : 'none';
-                      onSelectTier(prevTierId);
-                    }
-                  }}
-                  title={`Click to relock ${tier.name} tier`}
-                >
-                  <Unlock size={13} />
-                </div>
-              )}
-
               {/* Locked Icon */}
               {isLocked && (
                 <div
                   className="segment-lock-icon"
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (isEditing && onSelectTier) {
-                      onSelectTier(tier.id);
-                    }
-                  }}
                   style={{
-                    pointerEvents: isEditing ? 'auto' : 'none',
-                    cursor: isEditing ? 'pointer' : 'default',
+                    pointerEvents: 'none',
+                    cursor: 'default',
                   }}
-                  title={isEditing ? `Click to unlock ${tier.name} tier` : `Locked tier`}
+                  title={`Locked: ${tier.name}`}
                 >
                   <Lock size={14} />
                 </div>
