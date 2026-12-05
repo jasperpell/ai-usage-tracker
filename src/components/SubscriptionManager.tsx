@@ -2,50 +2,120 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { CalendarDays, Plus, Trash2, X } from 'lucide-react';
 import { ToolLogo } from './ToolLogos';
 import { Subscription, ToolUsageData } from '../types/usage';
-import { getDaysRemaining, isSubscriptionActive } from '../utils/subscriptions';
+import { getDaysRemaining, isSubscriptionActive, isValidEndDate } from '../utils/subscriptions';
+
+const END_DATE_FORMAT = 'YYYY-MM-DD';
+const INVALID_END_DATE_MESSAGE = `Enter a valid end date in ${END_DATE_FORMAT} format.`;
 
 interface SubscriptionDateFieldProps {
   label: string;
-  value: string;
+  name?: string;
+  value?: string;
   ariaLabel: string;
-  onChange: (value: string) => void;
+  removeLabel?: string;
+  onCommit?: (value: string) => void;
+  onRemove: () => void;
 }
 
 const SubscriptionDateField: React.FC<SubscriptionDateFieldProps> = ({
   label,
-  value,
+  name = 'endDate',
+  value = '',
   ariaLabel,
-  onChange,
+  removeLabel = 'Remove end date',
+  onCommit,
+  onRemove,
 }) => {
   const inputId = useId();
+  const errorId = `${inputId}-error`;
   const inputRef = useRef<HTMLInputElement>(null);
+  const pickerRef = useRef<HTMLInputElement>(null);
+  const [showError, setShowError] = useState(false);
+
+  const validateTypedDate = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const invalid = input.value !== '' && !isValidEndDate(input.value);
+    input.setCustomValidity(invalid ? INVALID_END_DATE_MESSAGE : '');
+    if (!invalid || input.value.length >= END_DATE_FORMAT.length) setShowError(invalid);
+  };
+
+  const commitDate = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (!onCommit || event.currentTarget.contains(event.relatedTarget)) return;
+    const input = inputRef.current;
+    if (!input) return;
+    const draft = input.value;
+    if (draft && !isValidEndDate(draft)) return;
+    if (draft !== value) onCommit(draft);
+  };
 
   const openDatePicker = () => {
     const input = inputRef.current;
-    if (!input) return;
-    if (typeof input.showPicker === 'function') input.showPicker();
+    const picker = pickerRef.current;
+    if (!input || !picker) return;
+    picker.value = isValidEndDate(input.value) ? input.value : value;
+    if (typeof picker.showPicker === 'function') picker.showPicker();
     else {
-      input.focus();
-      input.click();
+      picker.focus();
+      picker.click();
     }
   };
 
+  const selectDate = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = inputRef.current;
+    const selectedDate = event.currentTarget.value;
+    if (!input || (selectedDate && !isValidEndDate(selectedDate))) return;
+    input.value = selectedDate;
+    input.setCustomValidity('');
+    setShowError(false);
+    if (selectedDate !== value) onCommit?.(selectedDate);
+  };
+
   return (
-    <div className="subscription-date-field">
+    <div className="subscription-date-field" onBlur={commitDate}>
       <label className="subscription-field-label" htmlFor={inputId}>{label}</label>
       <div className="subscription-date-input">
         <input
           ref={inputRef}
           id={inputId}
-          type="date"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
+          name={name}
+          type="text"
+          defaultValue={value}
+          placeholder={END_DATE_FORMAT}
+          autoComplete="off"
+          spellCheck={false}
+          onChange={validateTypedDate}
+          onInvalid={() => setShowError(true)}
           aria-label={ariaLabel}
+          aria-invalid={showError || undefined}
+          aria-describedby={showError ? errorId : undefined}
+        />
+        <input
+          ref={pickerRef}
+          type="date"
+          className="subscription-native-date-picker"
+          max="9999-12-31"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={selectDate}
         />
         <button type="button" className="subscription-date-picker-button" onClick={openDatePicker} aria-label={`Open ${ariaLabel}`}>
           <CalendarDays size={17} aria-hidden="true" />
         </button>
       </div>
+      <button
+        type="button"
+        className="subscription-clear-end-date"
+        onClick={onRemove}
+        aria-label={removeLabel}
+        title="Remove end date"
+      >
+        <X size={16} />
+      </button>
+      {showError && (
+        <span id={errorId} className="subscription-date-error" role="alert">
+          {INVALID_END_DATE_MESSAGE}
+        </span>
+      )}
     </div>
   );
 };
@@ -55,6 +125,8 @@ interface SubscriptionManagerProps {
   subscriptions: Subscription[];
   today: string;
   isEditing: boolean;
+  editFormId: string;
+  onFinishEditing: () => void;
   onSave: (subscription: Subscription) => void;
   onRemove: (serviceId: string) => void;
 }
@@ -64,12 +136,13 @@ export const SubscriptionManager: React.FC<SubscriptionManagerProps> = ({
   subscriptions,
   today,
   isEditing,
+  editFormId,
+  onFinishEditing,
   onSave,
   onRemove,
 }) => {
   const [serviceId, setServiceId] = useState('');
   const [tierId, setTierId] = useState('');
-  const [endDate, setEndDate] = useState('');
   const [showNewEndDate, setShowNewEndDate] = useState(false);
   const [endDateEditors, setEndDateEditors] = useState<Set<string>>(() => new Set());
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -94,7 +167,6 @@ export const SubscriptionManager: React.FC<SubscriptionManagerProps> = ({
   const resetForm = () => {
     setServiceId('');
     setTierId('');
-    setEndDate('');
     setShowNewEndDate(false);
   };
 
@@ -111,12 +183,37 @@ export const SubscriptionManager: React.FC<SubscriptionManagerProps> = ({
   const handleAdd = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedTool || !selectedTierId) return;
+    const endDate = new FormData(event.currentTarget).get('endDate');
+    if (endDate && !isValidEndDate(endDate)) return;
     onSave({
       serviceId: selectedTool.id,
       tierId: selectedTierId,
       ...(endDate ? { endDate } : {}),
     });
     closeAddMenu();
+  };
+
+  const handleFinishEditing = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const fields = event.currentTarget.elements;
+    const changes: Subscription[] = [];
+
+    for (const subscription of subscriptions) {
+      const field = fields.namedItem(subscription.serviceId);
+      if (!(field instanceof HTMLInputElement)) continue;
+      const draft = field.value;
+      if (draft && !isValidEndDate(draft)) {
+        field.setCustomValidity(INVALID_END_DATE_MESSAGE);
+        field.reportValidity();
+        return;
+      }
+
+      const savedDate = isValidEndDate(subscription.endDate) ? subscription.endDate : '';
+      if (draft !== savedDate) changes.push({ ...subscription, endDate: draft || undefined });
+    }
+
+    changes.forEach(onSave);
+    onFinishEditing();
   };
 
   const handleCancel = () => {
@@ -234,26 +331,11 @@ export const SubscriptionManager: React.FC<SubscriptionManagerProps> = ({
                       </select>
                     </label>
                     {showNewEndDate ? (
-                      <div className="subscription-end-date-control">
-                        <SubscriptionDateField
-                          label="Ends on"
-                          value={endDate}
-                          onChange={setEndDate}
-                          ariaLabel="Subscription end date"
-                        />
-                        <button
-                          type="button"
-                          className="subscription-clear-end-date"
-                          onClick={() => {
-                            setEndDate('');
-                            setShowNewEndDate(false);
-                          }}
-                          aria-label="Remove end date"
-                          title="Remove end date"
-                        >
-                          <X size={16} />
-                        </button>
-                      </div>
+                      <SubscriptionDateField
+                        label="Ends on"
+                        ariaLabel="Subscription end date"
+                        onRemove={() => setShowNewEndDate(false)}
+                      />
                     ) : (
                       <button
                         type="button"
@@ -279,14 +361,23 @@ export const SubscriptionManager: React.FC<SubscriptionManagerProps> = ({
         )}
       </div>
 
-      {subscriptions.length > 0 && (
-        <div className="subscription-list">
+      {(subscriptions.length > 0 || isEditing) && (
+        <form
+          id={editFormId}
+          className={subscriptions.length > 0 ? 'subscription-list' : undefined}
+          hidden={subscriptions.length === 0}
+          onSubmit={handleFinishEditing}
+        >
           {orderedSubscriptions.map((subscription) => {
             const tool = tools.find((item) => item.id === subscription.serviceId);
             if (!tool) return null;
+            const { endDate } = subscription;
+            const hasEndDate = endDate !== undefined;
+            const validEndDate = isValidEndDate(endDate) ? endDate : undefined;
             const active = isSubscriptionActive(subscription, today);
+            const status = active ? 'Active' : hasEndDate && !validEndDate ? 'Invalid end date' : 'Expired';
             const tierName = tool.tiers.find((tier) => tier.id === subscription.tierId)?.name ?? 'Unknown tier';
-            const daysRemaining = subscription.endDate ? getDaysRemaining(subscription.endDate, today) : null;
+            const daysRemaining = active && validEndDate ? getDaysRemaining(validEndDate, today) : null;
 
             return (
               <div
@@ -303,7 +394,7 @@ export const SubscriptionManager: React.FC<SubscriptionManagerProps> = ({
                   </span>
                   <strong>{tool.name}</strong>
                   <span className={`subscription-status ${active ? 'active' : 'expired'}`}>
-                    {active ? 'Active' : 'Expired'}
+                    {status}
                   </span>
                 </div>
                 {isEditing ? (
@@ -321,27 +412,19 @@ export const SubscriptionManager: React.FC<SubscriptionManagerProps> = ({
                       </select>
                     </label>
                     <div className="subscription-end-date-control">
-                      {subscription.endDate || endDateEditors.has(subscription.serviceId) ? (
-                        <>
-                          <SubscriptionDateField
-                            label="Ends on"
-                            value={subscription.endDate ?? ''}
-                            onChange={(value) => onSave({
-                              ...subscription,
-                              ...(value ? { endDate: value } : { endDate: undefined }),
-                            })}
-                            ariaLabel={`${tool.name} subscription end date`}
-                          />
-                          <button
-                            type="button"
-                            className="subscription-clear-end-date"
-                            onClick={() => removeEndDate(subscription)}
-                            aria-label={`Remove ${tool.name} end date`}
-                            title="Remove end date"
-                          >
-                            <X size={16} />
-                          </button>
-                        </>
+                      {hasEndDate || endDateEditors.has(subscription.serviceId) ? (
+                        <SubscriptionDateField
+                          label="Ends on"
+                          name={subscription.serviceId}
+                          value={validEndDate}
+                          ariaLabel={`${tool.name} subscription end date`}
+                          removeLabel={`Remove ${tool.name} end date`}
+                          onCommit={(value) => onSave({
+                            ...subscription,
+                            endDate: value || undefined,
+                          })}
+                          onRemove={() => removeEndDate(subscription)}
+                        />
                       ) : (
                         <button
                           type="button"
@@ -369,16 +452,17 @@ export const SubscriptionManager: React.FC<SubscriptionManagerProps> = ({
                       <span className="subscription-field-label">Tier</span>
                       <strong>{tierName}</strong>
                     </div>
-                    {subscription.endDate && (
+                    {hasEndDate ? (
                       <div>
                         <span className="subscription-field-label">Ends on</span>
-                        <strong>{subscription.endDate}</strong>
+                        <strong>{(typeof endDate === 'string' && endDate) || '—'}</strong>
                       </div>
+                    ) : (
+                      <div aria-hidden="true" />
                     )}
-                    {!subscription.endDate && <div aria-hidden="true" />}
                   </div>
                 )}
-                {active && daysRemaining !== null && (
+                {daysRemaining !== null && (
                   <span className="subscription-countdown">
                     {daysRemaining === 0 ? 'Ends today' : `${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} left`}
                   </span>
@@ -391,7 +475,7 @@ export const SubscriptionManager: React.FC<SubscriptionManagerProps> = ({
               </div>
             );
           })}
-        </div>
+        </form>
       )}
 
     </section>

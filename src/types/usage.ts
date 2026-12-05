@@ -9,7 +9,8 @@ export interface TierDefinition {
 export interface Subscription {
   serviceId: string;
   tierId: string;
-  endDate?: string;
+  // Keep malformed stored dates until the user replaces or removes them.
+  endDate?: unknown;
 }
 
 export interface AgentUsageData {

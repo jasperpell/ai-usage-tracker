@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useId, useRef } from 'react';
 import { ToolList } from './components/ToolList';
 import { Subscription, ToolUsageData } from './types/usage';
 import { DEFAULT_AGENTS } from './data/agents';
@@ -39,20 +39,27 @@ const loadSubscriptions = (): Subscription[] => {
     if (savedSubscriptions !== null) {
       const parsed: unknown = JSON.parse(savedSubscriptions);
       if (!Array.isArray(parsed)) throw new Error('Saved subscriptions must be an array.');
-      const seenServices = new Set<string>();
-      return parsed.flatMap((entry): Subscription[] => {
-        if (!isRecord(entry) || typeof entry.serviceId !== 'string' || typeof entry.tierId !== 'string') return [];
+      const subscriptions = new Map<string, Subscription>();
+      for (const entry of parsed) {
+        if (!isRecord(entry) || typeof entry.serviceId !== 'string' || typeof entry.tierId !== 'string') continue;
         const tool = DEFAULT_AGENTS.find((item) => item.id === entry.serviceId);
         const tier = tool?.tiers.find((item) => item.id === entry.tierId);
-        if (!tool || !tier?.isPaid || seenServices.has(entry.serviceId)) return [];
-        if (entry.endDate !== undefined && (typeof entry.endDate !== 'string' || !isValidEndDate(entry.endDate))) return [];
-        seenServices.add(entry.serviceId);
-        return [{
+        if (!tier?.isPaid) continue;
+
+        const previous = subscriptions.get(entry.serviceId);
+        if (previous) {
+          const previousIsValid = previous.endDate === undefined || isValidEndDate(previous.endDate);
+          const entryIsValid = entry.endDate === undefined || isValidEndDate(entry.endDate);
+          if (previousIsValid || !entryIsValid) continue;
+        }
+
+        subscriptions.set(entry.serviceId, {
           serviceId: entry.serviceId,
           tierId: entry.tierId,
-          ...(typeof entry.endDate === 'string' ? { endDate: entry.endDate } : {}),
-        }];
-      });
+          endDate: entry.endDate,
+        });
+      }
+      return [...subscriptions.values()];
     }
 
     const legacyTools = localStorage.getItem(STORAGE_KEY);
@@ -123,6 +130,7 @@ export function App() {
   });
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
+  const subscriptionEditFormId = useId();
   const [hideLockedPlans, setHideLockedPlans] = useState<boolean>(() => {
     try {
       return localStorage.getItem('vibe_coding_hide_locked_plans') === 'true';
@@ -286,7 +294,12 @@ export function App() {
               </button>
             )}
             <button
-              onClick={() => setIsEditing(!isEditing)}
+              type={isEditing ? 'submit' : 'button'}
+              form={isEditing ? subscriptionEditFormId : undefined}
+              onClick={isEditing ? undefined : (event) => {
+                event.preventDefault();
+                setIsEditing(true);
+              }}
               className={`btn-edit-mode ${isEditing ? 'active' : ''}`}
               title={isEditing ? 'Done Editing' : 'Edit Tool List'}
               aria-label={isEditing ? 'Done Editing' : 'Edit Tool List'}
@@ -310,6 +323,8 @@ export function App() {
             subscriptions={subscriptions}
             today={today}
             isEditing={isEditing}
+            editFormId={subscriptionEditFormId}
+            onFinishEditing={() => setIsEditing(false)}
             onSave={handleSaveSubscription}
             onRemove={handleRemoveSubscription}
           />
