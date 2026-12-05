@@ -8,9 +8,7 @@ Each assistant in the catalog has its own plans and limits. This app is a place 
 
 The numbers below were entered in a local dev session so the layout is visible. They are not an export from a provider account.
 
-![Dashboard with a Claude Code Pro subscription through 2027-01-15 and sample usage percentages for seven AI coding assistants](docs/dashboard.png)
-
-![Edit mode, with drag handles, show/hide checkmarks, and the subscription tier and end date open for editing](docs/edit-mode.png)
+<img src="docs/dashboard.png" width="49%" alt="Dashboard with a Claude Code Pro subscription through 2027-01-15 and sample usage percentages for seven AI coding assistants"> <img src="docs/edit-mode.png" width="49%" alt="Edit mode, with drag handles, show/hide checkmarks, and the subscription tier and end date open for editing">
 
 ## Features
 
