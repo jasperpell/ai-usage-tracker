@@ -75,3 +75,7 @@ npm run preview
 ```
 
 Open the app, enter a percentage on any card that has a plan, and use **Add** under Subscriptions to record a paid tier. Use the pencil to reorder or hide services. Usage you enter is stored only in that browser.
+
+## License
+
+The project's code is licensed under the [MIT License](LICENSE). Third-party logos and trademarks are not covered by this license.
